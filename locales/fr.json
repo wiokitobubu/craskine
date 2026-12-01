@@ -68,7 +68,8 @@
     "inspecteur": "Propriétés et étude",
     "analyse": "Validation et résultats",
     "cours": "Cours",
-    "trajectoires": "Trajectoires"
+    "trajectoires": "Trajectoires",
+    "assistant": "Assistant"
   },
 
   "action": {
@@ -132,7 +133,8 @@
     "cours": "&Fiches de cours",
     "accueil": "&Accueil",
     "transformer_3d": "Transformer en &3D",
-    "outil_trace": "&Tracer une trajectoire"
+    "outil_trace": "&Tracer une trajectoire",
+    "assistant": "&Assistant de correction"
   },
 
   "aide_action": {
@@ -170,7 +172,8 @@
     "cours": "Fiches de cours : cinématique, statique, dynamique, torseurs, engrenages…",
     "accueil": "Page d'accueil : nouveau projet, projets récents, exemples, aide",
     "transformer_3d": "Passe du schéma cinématique 2D à une représentation 3D du mécanisme : les dimensions absentes du schéma vous sont demandées",
-    "outil_trace": "Point suivi : cliquez un point d'un solide (articulation, sommet, centre de gravité ou contour) pour tracer sa trajectoire"
+    "outil_trace": "Point suivi : cliquez un point d'un solide (articulation, sommet, centre de gravité ou contour) pour tracer sa trajectoire",
+    "assistant": "Analyse la cohérence mécanique du modèle et propose des corrections, chacune vérifiée avant d'être proposée"
   },
 
   "contexte": {
@@ -1328,6 +1331,46 @@
       "y": "y",
       "v": "‖v‖",
       "parcours": "Distance parcourue"
+    }
+  },
+
+  "assistant": {
+    "intro": "L'assistant vérifie la cohérence mécanique du mécanisme et propose des corrections.",
+    "resume": "{erreurs} erreur(s), {attentions} point(s) d'attention",
+    "analyser": "Analyser à nouveau",
+    "appliquer": "Appliquer",
+    "garder": "Garder",
+    "annuler": "Annuler",
+    "apercu": "Aperçu : {correction}",
+    "elements": "Éléments :",
+    "gravite": {
+      "erreur": "Erreur",
+      "attention": "Attention",
+      "info": "Info"
+    },
+    "constat": {
+      "modele_invalide": "Le modèle contient une erreur ({probleme}, {objet}) : corrigez-la dans ses propriétés.",
+      "vide": "Le mécanisme est vide : dessinez un premier solide (outil Solide, touche B).",
+      "non_relie": "Le solide « {solide} » n'est relié au bâti ni directement ni par d'autres solides : il ne participera à aucun mouvement.",
+      "analyse_impossible": "L'analyse du mécanisme est impossible dans son état actuel.",
+      "libre": "Le mécanisme possède {mobilite} mobilité(s) mais aucun moteur : il reste libre et ne peut pas être simulé en cinématique.",
+      "hypostatique": "Le mécanisme possède {mobilite} mobilité(s) pour {moteurs} moteur(s) : {libres} mobilité(s) restent non pilotées.",
+      "surpilote": "Il y a plus de moteurs ({moteurs}) que de mobilités ({mobilite}) : les pilotages sont redondants ou contradictoires.",
+      "hyperstatique": "Le mécanisme est hyperstatique de degré {h} : des liaisons sont surabondantes. Il fonctionne si la géométrie est exacte, mais la répartition des efforts n'est pas unique (le calcul donne la solution de norme minimale).",
+      "non_assemble": "Les liaisons ne sont pas refermées : la configuration enregistrée n'est pas assemblée.",
+      "singulier": "Le mécanisme démarre dans une configuration singulière (chaîne alignée, point mort de commande) : le moteur n'y commande pas le mouvement. Modifiez l'angle de départ ou motorisez une autre liaison.",
+      "plage_moteur": "Le mécanisme se bloque quand « {moteur} » sort de l'intervalle [{bas}° ; {haut}°] : l'étude demande davantage.",
+      "coherent": "Modèle cohérent : {mobilite} mobilité(s) pour {moteurs} moteur(s), degré d'hyperstatisme {h}."
+    },
+    "correction": {
+      "relier_pivot": "Relier « {solide} » à « {autre} » par un pivot à leur point commun",
+      "relier_bati": "Relier « {solide} » au bâti par un pivot à son extrémité la plus proche de l'origine",
+      "motoriser": "Motoriser la liaison « {liaison} »",
+      "retirer_moteur": "Retirer le moteur « {moteur} »",
+      "retirer_liaison": "Supprimer la liaison redondante « {liaison} »",
+      "remplacer_liaison": "Remplacer « {liaison} » par une liaison {type} (plus libre)",
+      "refermer": "Refermer les liaisons (déplacer les solides au plus près)",
+      "limiter_duree": "Limiter la durée de l'étude à {duree} s (plage atteignable)"
     }
   }
 }

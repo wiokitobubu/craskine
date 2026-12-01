@@ -60,6 +60,7 @@ from .panneaux.cours import PanneauCours
 from .panneaux.etude import PanneauEtude
 from .panneaux.journal import PanneauJournal
 from .panneaux.trajectoires import PanneauTrajectoires
+from .panneaux.assistant import PanneauAssistant
 from .panneaux.lecteur import BarreLecture
 from .panneaux.proprietes import PanneauProprietes
 from .panneaux.resultats import PanneauResultats
@@ -167,6 +168,7 @@ class FenetrePrincipale(QMainWindow):
         self.resultats = PanneauResultats(self.doc)
         self.journal = PanneauJournal()
         self.trajectoires = PanneauTrajectoires(self.doc)
+        self.assistant = PanneauAssistant(self.doc)
         self.cours = PanneauCours()
         self._tutoriel: Optional[SuperpositionTutoriel] = None
 
@@ -177,13 +179,14 @@ class FenetrePrincipale(QMainWindow):
             "etude": self.etude,
             "cours": self.cours,
             "validation": self.validation,
+            "assistant": self.assistant,
             "courbes": self.courbes,
             "resultats": self.resultats,
             "trajectoires": self.trajectoires,
             "journal": self.journal,
         }
         self.onglets_droite = self._onglets("proprietes", "etude", "cours")
-        self.onglets_bas = self._onglets("validation", "courbes", "resultats", "trajectoires", "journal")
+        self.onglets_bas = self._onglets("validation", "assistant", "courbes", "resultats", "trajectoires", "journal")
         self.docks: Dict[str, QDockWidget] = {}
         self._ancrer("arbre", self.arbre, Qt.LeftDockWidgetArea)
         self._ancrer("inspecteur", self.onglets_droite, Qt.RightDockWidgetArea, titre=False)
@@ -324,6 +327,7 @@ class FenetrePrincipale(QMainWindow):
         a("cours", lambda: self.ouvrir_cours(self.cours.fiche, ""), QKeySequence("Shift+F1"), "cours")
         a("accueil", self.accueillir, QKeySequence("Ctrl+Shift+H"), "accueil")
         a("transformer_3d", self.transformer_en_3d, QKeySequence("Ctrl+3"), "cube")
+        a("assistant", self.ouvrir_assistant, QKeySequence("Ctrl+Shift+A"), "baguette")
 
     def _creer_bandeau(self) -> None:
         """Barre supérieure au logo de CRASKINE, au-dessus des menus.
@@ -390,6 +394,7 @@ class FenetrePrincipale(QMainWindow):
         m["modele"].addSeparator()
         m["modele"].addAction(a["pivots_automatiques"])
         m["modele"].addSeparator()
+        m["modele"].addAction(a["assistant"])
         m["modele"].addAction(a["transformer_3d"])
         m["modele"].addSeparator()
         self.menu_photo = m["modele"].addMenu("")
@@ -426,6 +431,7 @@ class FenetrePrincipale(QMainWindow):
         self.barre_principale.addSeparator()
         self.barre_principale.addActions([a["lancer"], a["equilibre"]])
         self.barre_principale.addSeparator()
+        self.barre_principale.addAction(a["assistant"])
         self.barre_principale.addAction(a["transformer_3d"])
         espace = QWidget()
         espace.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
@@ -972,6 +978,12 @@ class FenetrePrincipale(QMainWindow):
     def _tutoriel_termine(self) -> None:
         self._tutoriel = None
         self.noter("info", tr("tutoriel.termine_message"))
+
+    def ouvrir_assistant(self) -> None:
+        """Assistant de correction : constats sur le mécanisme et corrections vérifiées."""
+        self.docks["analyse"].show()
+        self.montrer("assistant")
+        self.assistant.analyser()
 
     def _outil_depuis_panneau(self, nom: str) -> None:
         self.onglets_centre.setCurrentIndex(0)  # les outils travaillent sur le schéma 2D

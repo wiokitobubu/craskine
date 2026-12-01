@@ -186,3 +186,57 @@ def test_points_suivis_enregistres_et_nettoyes():
     assert list(relu.mecanisme.traces) == [trace.id] and relu.rapport.codes().count("point_suivi_ignore") == 2
     m.supprimer_solide("S2")
     assert not m.traces
+
+
+# ----------------------------------------------------------- assistant de correction
+
+def _codes(m):
+    from craskine.calcul.assistant import diagnostiquer
+
+    return [(c.code, [x.code for x in c.corrections]) for c in diagnostiquer(m)]
+
+
+def test_assistant_modele_coherent():
+    assert _codes(B.bielle_manivelle()) == [("coherent", [])]
+
+
+def test_assistant_moteur_manquant_puis_en_trop():
+    from craskine.calcul.assistant import diagnostiquer
+
+    m = B.bielle_manivelle()
+    m.supprimer_moteur("M1")
+    (constat,) = diagnostiquer(m)
+    assert constat.code == "libre" and constat.corrections
+    for correction in constat.corrections:  # chaque correction proposée règle vraiment le problème
+        copie = m.copie()
+        correction.appliquer(copie)
+        assert [c.code for c in diagnostiquer(copie)] == ["coherent"]
+    m = B.bielle_manivelle()
+    m.creer_moteur("L2")
+    (constat,) = diagnostiquer(m)
+    assert constat.code == "surpilote" and constat.corrections
+
+
+def test_assistant_hyperstatisme_et_solide_isole():
+    from craskine.calcul.assistant import diagnostiquer
+
+    (constat,) = diagnostiquer(B.poutre_bi_articulee())
+    assert constat.code == "hyperstatique" and constat.parametres == {"h": 1}
+    assert {c.code for c in constat.corrections} == {"remplacer_liaison"}
+    m = B.bielle_manivelle()
+    m.creer_barre([(0.4, 0.1), (0.5, 0.1)])
+    (constat,) = diagnostiquer(m)
+    assert constat.code == "non_relie" and constat.corrections
+    constat.corrections[0].appliquer(m)
+    assert [c.code for c in diagnostiquer(m)] != ["non_relie"]
+
+
+def test_assistant_plage_du_moteur():
+    """Le quatre barres non Grashof de CRASKINE 1.1 : le moteur ne peut aller que de −200° à 80°."""
+    from craskine.calcul.assistant import diagnostiquer
+
+    m = lire("quatre_barres.craskine").mecanisme
+    (constat,) = diagnostiquer(m)
+    assert constat.code == "plage_moteur" and (constat.parametres["bas"], constat.parametres["haut"]) == ("-200", "80")
+    constat.corrections[0].appliquer(m)
+    assert lancer_etude(m).complet  # l'étude limitée à la plage atteignable va jusqu'au bout

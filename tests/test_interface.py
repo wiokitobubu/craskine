@@ -1455,3 +1455,24 @@ def test_tracer_une_trajectoire_a_la_souris(fenetre, tmp_path):
     assert f.courbes.ajouter_courbe(f"trajectoire:point/S2/{trace.id}")
     f.trajectoires.retirer(trace.id)
     assert not doc.mecanisme.traces
+
+
+def test_assistant_apercu_garder_annuler(fenetre):
+    f, doc = fenetre, fenetre.doc
+    doc.nouveau(B.poutre_bi_articulee())
+    f.commandes["assistant"].trigger()
+    traiter()
+    assistant = f.assistant
+    assert assistant.constats[0].code == "hyperstatique"
+    bouton = assistant.contenu.findChild(QPushButton, "appliquer_correction")
+    bouton.click()
+    traiter()
+    assert assistant.bandeau.isVisible() and assistant.constats[0].code == "coherent"
+    assistant.bouton_annuler.click()
+    traiter()
+    assert [l.type for l in doc.mecanisme.liaisons.values()] == ["pivot", "pivot"]
+    assert assistant.constats[0].code == "hyperstatique" and not assistant.bandeau.isVisible()
+    assistant.contenu.findChild(QPushButton, "appliquer_correction").click()
+    assistant.bouton_garder.click()
+    traiter()
+    assert not assistant.bandeau.isVisible() and "ponctuelle" in [l.type for l in doc.mecanisme.liaisons.values()]

@@ -68,7 +68,8 @@
     "inspecteur": "Properties and study",
     "analyse": "Validation and results",
     "cours": "Course",
-    "trajectoires": "Trajectories"
+    "trajectoires": "Trajectories",
+    "assistant": "Assistant"
   },
 
   "action": {
@@ -132,7 +133,8 @@
     "cours": "&Course sheets",
     "accueil": "&Home",
     "transformer_3d": "Transform to &3D",
-    "outil_trace": "&Trace a trajectory"
+    "outil_trace": "&Trace a trajectory",
+    "assistant": "Correction &assistant"
   },
 
   "aide_action": {
@@ -170,7 +172,8 @@
     "cours": "Course sheets: kinematics, statics, dynamics, torsors, gears…",
     "accueil": "Home page: new project, recent projects, examples, help",
     "transformer_3d": "Turns the 2D kinematic diagram into a 3D representation of the mechanism: the dimensions missing from the diagram are asked for",
-    "outil_trace": "Tracked point: click a point of a body (joint, vertex, centre of gravity or outline) to trace its trajectory"
+    "outil_trace": "Tracked point: click a point of a body (joint, vertex, centre of gravity or outline) to trace its trajectory",
+    "assistant": "Checks the mechanical consistency of the model and proposes corrections, each verified before being proposed"
   },
 
   "contexte": {
@@ -1328,6 +1331,46 @@
       "y": "y",
       "v": "‖v‖",
       "parcours": "Distance travelled"
+    }
+  },
+
+  "assistant": {
+    "intro": "The assistant checks the mechanical consistency of the mechanism and proposes corrections.",
+    "resume": "{erreurs} error(s), {attentions} warning(s)",
+    "analyser": "Analyse again",
+    "appliquer": "Apply",
+    "garder": "Keep",
+    "annuler": "Undo",
+    "apercu": "Preview: {correction}",
+    "elements": "Elements:",
+    "gravite": {
+      "erreur": "Error",
+      "attention": "Warning",
+      "info": "Info"
+    },
+    "constat": {
+      "modele_invalide": "The model contains an error ({probleme}, {objet}): correct it in its properties.",
+      "vide": "The mechanism is empty: draw a first body (Body tool, key B).",
+      "non_relie": "The body \"{solide}\" is connected to the frame neither directly nor through other bodies: it will take part in no motion.",
+      "analyse_impossible": "The mechanism cannot be analysed in its current state.",
+      "libre": "The mechanism has {mobilite} degree(s) of freedom but no motor: it stays free and cannot be simulated kinematically.",
+      "hypostatique": "The mechanism has {mobilite} degree(s) of freedom for {moteurs} motor(s): {libres} remain undriven.",
+      "surpilote": "There are more motors ({moteurs}) than degrees of freedom ({mobilite}): the drives are redundant or contradictory.",
+      "hyperstatique": "The mechanism is hyperstatic of degree {h}: some joints are redundant. It works if the geometry is exact, but the distribution of efforts is not unique (the computation gives the minimum-norm solution).",
+      "non_assemble": "The joints are not closed: the saved configuration is not assembled.",
+      "singulier": "The mechanism starts in a singular configuration (aligned chain, control dead point): the motor does not drive the motion there. Change the starting angle or drive another joint.",
+      "plage_moteur": "The mechanism locks when \"{moteur}\" leaves the interval [{bas}° ; {haut}°]: the study asks for more.",
+      "coherent": "Consistent model: {mobilite} degree(s) of freedom for {moteurs} motor(s), degree of hyperstaticity {h}."
+    },
+    "correction": {
+      "relier_pivot": "Connect \"{solide}\" to \"{autre}\" with a revolute joint at their common point",
+      "relier_bati": "Connect \"{solide}\" to the frame with a revolute joint at its end closest to the origin",
+      "motoriser": "Drive the joint \"{liaison}\"",
+      "retirer_moteur": "Remove the motor \"{moteur}\"",
+      "retirer_liaison": "Delete the redundant joint \"{liaison}\"",
+      "remplacer_liaison": "Replace \"{liaison}\" with a {type} joint (freer)",
+      "refermer": "Close the joints (move the bodies as little as possible)",
+      "limiter_duree": "Limit the study duration to {duree} s (reachable range)"
     }
   }
 }
