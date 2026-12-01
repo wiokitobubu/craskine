@@ -1513,6 +1513,28 @@ def _texte_pdf(chemin):
     return pages
 
 
+def _lire_rapport(fenetre, chemin):
+    """(pages, texte, texte_du_pdf) : le texte du PDF, ou celui du document qui y a été imprimé.
+
+    Sous Windows sans écran, la plateforme Qt « offscreen » n'a pas accès aux polices du
+    système : le PDF y est écrit en contours, sans texte à extraire. Le contenu se vérifie
+    alors sur le document mis en page ; avec les vraies polices, l'auto-contrôle de
+    CRASKINE.exe vérifie que le texte du PDF se sélectionne.
+    """
+    import sys
+
+    from PySide6.QtGui import QGuiApplication, QTextDocument
+    from craskine.ui.rapport import Rapport
+
+    pages = _texte_pdf(chemin)
+    texte = "\n".join(pages)
+    if texte.strip() or not (sys.platform == "win32" and QGuiApplication.platformName() == "offscreen"):
+        return pages, texte, True
+    document = QTextDocument()
+    document.setHtml(Rapport(fenetre).html())
+    return pages, document.toPlainText(), False
+
+
 def test_rapport_pdf_complet(fenetre, tmp_path):
     """Le rapport reprend schéma, tables, mobilité, torseurs, courbes, trajectoires et 3D, avec un pied de page numéroté."""
     f, doc = fenetre, fenetre.doc
@@ -1523,14 +1545,14 @@ def test_rapport_pdf_complet(fenetre, tmp_path):
     calculer(f)
     chemin = tmp_path / "rapport.pdf"
     assert f.exporter_rapport(str(chemin))
-    pages = _texte_pdf(chemin)
-    texte = "\n".join(pages)
+    pages, texte, extrait = _lire_rapport(f, chemin)
+    assert len(pages) >= 3
     for cle in ("rapport.titre", "rapport.schema", "rapport.solides", "rapport.liaisons", "rapport.moteurs", "rapport.mobilite",
                 "rapport.torseurs", "rapport.courbes", "rapport.trajectoires", "rapport.vue3d"):
         assert tr(cle) in texte, cle
     assert "Manivelle" in texte and "Pivot A" in texte and "Milieu" in texte
     assert tr("rapport.sans_resultat") not in texte
-    assert all(tr("rapport.page", n=i + 1, total=len(pages)) in page for i, page in enumerate(pages))
+    assert not extrait or all(tr("rapport.page", n=i + 1, total=len(pages)) in page for i, page in enumerate(pages))
     assert not traducteur.cles_manquantes
 
 
@@ -1539,7 +1561,7 @@ def test_rapport_sans_calcul_sans_valeur_inventee(fenetre, tmp_path):
     doc.nouveau(B.quatre_barres())
     chemin = tmp_path / "rapport.pdf"
     assert f.exporter_rapport(str(chemin)[:-4])  # l'extension est ajoutée
-    texte = "\n".join(_texte_pdf(chemin))
+    _pages, texte, _extrait = _lire_rapport(f, chemin)
     assert tr("rapport.sans_resultat") in texte and tr("rapport.mobilite") in texte
     assert tr("rapport.torseurs") not in texte and tr("rapport.courbes") not in texte and tr("rapport.vue3d") not in texte
 
