@@ -1,0 +1,210 @@
+{
+  "format": "craskine",
+  "version": 2,
+  "application": {
+    "nom": "CRASKINE",
+    "version": "2.0.0"
+  },
+  "dimension": 2,
+  "meta": {
+    "titre": "Bielle-manivelle (extrémité guidée)",
+    "auteur": "CRASKINE",
+    "description": "",
+    "modifie_le": "2026-12-01T09:56:21+00:00"
+  },
+  "unites": {
+    "longueur": "mm",
+    "angle": "deg"
+  },
+  "solides": [
+    {
+      "id": "S0",
+      "nom": "Bâti",
+      "bati": true,
+      "couleur": "#7C8696",
+      "pose": {
+        "x": 0.0,
+        "y": 0.0,
+        "angle": 0.0
+      },
+      "points": [
+        {
+          "id": "P1",
+          "nom": "A",
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": "P2",
+          "nom": "C",
+          "x": 0.20004799280215918,
+          "y": 0.0
+        }
+      ],
+      "segments": [],
+      "inertie": {
+        "masse": 0.0,
+        "g": [
+          0.0,
+          0.0
+        ],
+        "jz": 0.0
+      }
+    },
+    {
+      "id": "S1",
+      "nom": "Manivelle",
+      "bati": false,
+      "couleur": "#3B82F6",
+      "pose": {
+        "x": 0.0,
+        "y": 0.0,
+        "angle": 0.0
+      },
+      "points": [
+        {
+          "id": "P1",
+          "nom": "A",
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": "P2",
+          "nom": "B",
+          "x": 0.04000000000000001,
+          "y": 0.06928203230275509
+        }
+      ],
+      "segments": [
+        [
+          "P1",
+          "P2"
+        ]
+      ],
+      "inertie": {
+        "masse": 0.2,
+        "g": [
+          0.020000000000000004,
+          0.034641016151377546
+        ],
+        "jz": 0.00010666666666666671
+      }
+    },
+    {
+      "id": "S2",
+      "nom": "Bielle",
+      "bati": false,
+      "couleur": "#F97316",
+      "pose": {
+        "x": 0.04000000000000001,
+        "y": 0.06928203230275509,
+        "angle": 0.0
+      },
+      "points": [
+        {
+          "id": "P1",
+          "nom": "B",
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": "P2",
+          "nom": "C",
+          "x": 0.16004799280215917,
+          "y": -0.06928203230275509
+        }
+      ],
+      "segments": [
+        [
+          "P1",
+          "P2"
+        ]
+      ],
+      "inertie": {
+        "masse": 0.4,
+        "g": [
+          0.08002399640107959,
+          -0.034641016151377546
+        ],
+        "jz": 0.0010138453333333331
+      }
+    }
+  ],
+  "liaisons": [
+    {
+      "id": "L1",
+      "nom": "Pivot A",
+      "type": "pivot",
+      "solide_a": "S0",
+      "point_a": "P1",
+      "solide_b": "S1",
+      "point_b": "P1",
+      "modele_spatial": "pivot_z",
+      "amortissement": 0.0,
+      "vitesse_initiale": 0.0
+    },
+    {
+      "id": "L2",
+      "nom": "Pivot B",
+      "type": "pivot",
+      "solide_a": "S1",
+      "point_a": "P2",
+      "solide_b": "S2",
+      "point_b": "P1",
+      "modele_spatial": "pivot_z",
+      "amortissement": 0.0,
+      "vitesse_initiale": 0.0
+    },
+    {
+      "id": "L3",
+      "nom": "Rail",
+      "type": "ponctuelle",
+      "solide_a": "S0",
+      "point_a": "P2",
+      "solide_b": "S2",
+      "point_b": "P2",
+      "modele_spatial": "ponctuelle_y",
+      "angle_axe": 0.0
+    }
+  ],
+  "actions": [],
+  "moteurs": [
+    {
+      "id": "M1",
+      "nom": "Moteur manivelle",
+      "liaison": "L1",
+      "relatif": true,
+      "actif": true,
+      "loi": {
+        "type": "vitesse_constante",
+        "parametres": {
+          "vitesse": 10.0,
+          "position_initiale": 0.0
+        }
+      }
+    }
+  ],
+  "etude": {
+    "type": "cinematique",
+    "duree": 0.6283185307179586,
+    "pas": 0.0017453292519943296,
+    "pesanteur": true,
+    "gravite": [
+      0.0,
+      -9.81
+    ],
+    "inertie": true,
+    "tolerance": 1e-10,
+    "precision": 1e-08,
+    "methode": "Radau"
+  },
+  "affichage": {
+    "grille": true,
+    "pas_grille": 0.01,
+    "aimantation": true,
+    "noms_points": true,
+    "noms_liaisons": false,
+    "centres_gravite": true,
+    "echelle_forces": 0.0
+  }
+}

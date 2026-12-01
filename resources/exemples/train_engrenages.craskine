@@ -3,14 +3,14 @@
   "version": 2,
   "application": {
     "nom": "CRASKINE",
-    "version": "1.0.0"
+    "version": "2.0.0"
   },
   "dimension": 2,
   "meta": {
     "titre": "Train d'engrenages (réducteur 1/9)",
     "auteur": "CRASKINE",
     "description": "",
-    "modifie_le": "2026-11-14T12:01:35+00:00"
+    "modifie_le": "2026-12-01T09:56:21+00:00"
   },
   "unites": {
     "longueur": "mm",

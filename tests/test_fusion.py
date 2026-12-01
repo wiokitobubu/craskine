@@ -1,0 +1,148 @@
+"""Fusion CRASKINE 1.1 + Sikax : ouverture des projets de l'application web, identité, démarrage.
+
+Les fichiers de ``tests/donnees/craskine_1_1`` ont été produits par CRASKINE 1.1
+lui-même (ses quatre exemples, enregistrés tels quels).
+"""
+
+import base64
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from craskine.calcul import analyser_topologie, lancer_etude
+from craskine.fichiers import ErreurLecture, charger, depuis_json, vers_json
+from craskine.fichiers.import_web import est_projet_web
+from craskine.modele import bibliotheque as B
+
+DONNEES = Path(__file__).resolve().parent / "donnees" / "craskine_1_1"
+
+
+def lire(nom):
+    return charger(str(DONNEES / nom))
+
+
+def test_les_quatre_exemples_de_craskine_1_1_s_ouvrent():
+    attendus = {
+        "bielle_manivelle_coulisseau.craskine": (["Manivelle", "Bielle", "Coulisseau"], ["pivot", "pivot", "pivot", "glissiere"], 1),
+        "bielle_manivelle_guidee.craskine": (["Manivelle", "Bielle"], ["pivot", "pivot", "ponctuelle"], 1),
+        "quatre_barres.craskine": (["Manivelle", "Bielle", "Balancier"], ["pivot"] * 4, 1),
+        "pendule_double.craskine": (["Barre 1", "Barre 2"], ["pivot", "pivot"], 2),
+    }
+    for nom, (solides, liaisons, moteurs) in attendus.items():
+        resultat = lire(nom)
+        m = resultat.mecanisme
+        assert [s.nom for s in m.solides_mobiles()] == solides, nom
+        assert [l.type for l in m.liaisons.values()] == liaisons, nom
+        assert len(m.moteurs) == moteurs, nom
+        assert "projet_craskine_1" in resultat.rapport.codes()
+        assert not resultat.rapport.erreurs
+
+
+def test_bielle_manivelle_importee_exacte():
+    """Le coulisseau suit exactement la loi de la bielle-manivelle de CRASKINE 1.1 (ω = 100 rad/s, F = −500 N)."""
+    m = lire("bielle_manivelle_coulisseau.craskine").mecanisme
+    assert analyser_topologie(m).mobilite == 1
+    (force,) = [a for a in m.actions.values() if a.type == "force"]
+    assert (force.fx, force.fy) == (-500.0, 0.0)
+    (moteur,) = m.moteurs.values()
+    assert moteur.loi.parametres["vitesse"] == 100.0
+    res = lancer_etude(m)
+    assert res.complet
+    articulation = next(l for l in m.liaisons.values() if l.type == "pivot" and {l.solide_a, l.solide_b} == {"S2", "S3"})
+    theta = res.valeurs("solide/S1/angle") + math.atan2(0.0433, 0.025)
+    r, l = math.hypot(0.025, 0.0433), math.hypot(0.1686 - 0.025, 0.0433)
+    attendu = r * np.cos(theta) + np.sqrt(l * l - (r * np.sin(theta)) ** 2)
+    assert res.valeurs(f"point/S3/{articulation.point_b}/x") == pytest.approx(attendu, abs=1e-9)
+
+
+def test_quatre_barres_non_grashof_s_arrete_a_sa_limite():
+    """Le quatre barres de CRASKINE 1.1 ne fait pas un tour complet (0,03 + 0,08 > 0,051 + 0,054) : arrêt expliqué."""
+    m = lire("quatre_barres.craskine").mecanisme
+    res = lancer_etude(m)
+    assert not res.complet and "mouvement_impossible" in [x.code for x in res.messages]
+
+
+def test_projet_importe_reenregistre_au_format_craskine_2():
+    m = lire("bielle_manivelle_guidee.craskine").mecanisme
+    texte = vers_json(m, horodatage="h")
+    donnees = json.loads(texte)
+    assert donnees["format"] == "craskine" and not est_projet_web(donnees)
+    relu = depuis_json(texte)
+    assert relu.mecanisme == m and not relu.rapport.diagnostics
+
+
+def _png():
+    from PySide6.QtCore import QBuffer, QByteArray, QIODevice
+    from PySide6.QtGui import QColor, QImage
+
+    image = QImage(40, 20, QImage.Format_RGB32)
+    image.fill(QColor("white"))
+    octets = QByteArray()
+    tampon = QBuffer(octets)
+    tampon.open(QIODevice.WriteOnly)
+    image.save(tampon, "PNG")
+    return bytes(octets)
+
+
+def test_fond_et_mode_statique_de_craskine_1_1():
+    donnees = json.loads((DONNEES / "bielle_manivelle_guidee.craskine").read_text())
+    donnees["BG"] = {"img": "data:image/png;base64," + base64.b64encode(_png()).decode(), "w": 0.4, "x": -0.1, "y": 0.2, "o": 0.6}
+    donnees["mode"], donnees["gv"] = "stat", 0
+    resultat = depuis_json(json.dumps(donnees))
+    m = resultat.mecanisme
+    assert m.fond is not None and (m.fond.largeur_px, m.fond.hauteur_px) == (40, 20)
+    assert m.fond.largeur == pytest.approx(0.4) and m.fond.opacite == pytest.approx(0.6)
+    # CRASKINE 1.1 donnait le coin supérieur gauche : il est conservé
+    assert m.fond.vers_modele(0, 0) == pytest.approx((-0.1, 0.2))
+    assert m.etude.inertie is False and m.etude.pesanteur is False
+    assert "mode_statique_web" in resultat.rapport.codes()
+
+
+def test_ancien_format_solve_et_formes_diverses():
+    """Un ``.solve`` (modèle seul) avec rectangle, polygone, arc, cercle, point, contact linéaire et couple."""
+    modele = {
+        "bodies": [
+            {"id": 1, "name": "Bâti", "ground": True, "shapes": [{"t": "line", "a": [-0.1, 0], "b": [0.3, 0]}]},
+            {"id": 2, "name": "Plaque", "m": 1, "J": 0.01, "g": [0.05, 0.05], "color": "#ff9f43",
+             "shapes": [{"t": "rect", "a": [0, 0], "b": [0.1, 0.1]}, {"t": "circle", "c": [0.05, 0.05], "r": 0.02},
+                        {"t": "arc", "c": [0.05, 0.05], "r": 0.04, "a0": 0, "a1": math.pi}, {"t": "point", "p": [0.08, 0.02]},
+                        {"t": "poly", "pts": [[0.0, 0.1], [0.05, 0.15], [0.1, 0.1]]}, {"t": "spline"}]},
+        ],
+        "joints": [{"id": 1, "type": "cl", "a": 1, "b": 2, "p": [0, 0], "ang": 0}, {"id": 2, "type": "cardan", "a": 1, "b": 2, "p": [0, 0]}],
+        "forces": [{"id": 1, "body": 2, "p": [0.1, 0.1], "fx": 0, "fy": 0, "c": 2.5}],
+    }
+    resultat = depuis_json(json.dumps(modele))
+    m = resultat.mecanisme
+    plaque = m.solides["S1"]
+    assert plaque.couleur == "#FF9F43" and plaque.inertie.masse == 1 and plaque.inertie.jz == 0.01
+    assert plaque.pose.vers_global(plaque.inertie.gx, plaque.inertie.gy) == pytest.approx((0.05, 0.05))  # G de CRASKINE 1.1
+    assert len(plaque.cercles) == 1
+    (liaison,) = m.liaisons.values()
+    assert liaison.type == "glissiere" and liaison.modele_spatial == "appui_plan_y"
+    (couple,) = m.actions.values()
+    assert couple.type == "couple" and couple.mz == 2.5
+    codes = resultat.rapport.codes()
+    for code in ("arc_en_polyligne", "forme_ignoree", "liaison_ignoree", "contact_lineaire_en_glissiere"):
+        assert code in codes, code
+
+
+def test_projet_web_sans_solide_refuse():
+    with pytest.raises(ErreurLecture):
+        depuis_json(json.dumps({"v": 1, "M": {"bodies": [], "joints": []}}))
+
+
+def test_exemple_de_craskine_1_1_repris_dans_la_bibliotheque():
+    m = B.bielle_manivelle_guidee()
+    bilan = analyser_topologie(m)
+    assert (bilan.mobilite, bilan.hyperstatisme) == (1, 0)
+    res = lancer_etude(m)
+    assert res.complet and res.nb_instants == 361
+
+
+def test_auto_test_du_demarrage():
+    from craskine.application import auto_test_solveur
+
+    auto_test_solveur()  # ne lève rien : le solveur retrouve la position exacte du piston

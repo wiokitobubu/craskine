@@ -836,7 +836,17 @@
       "cercle_invalide": "circle “{cercle}” of body {solide} is not centred on the joint point.",
       "cercle_deduit": "cam circle not given: “{cercle}”, the only possible one, is used.",
       "option_inconnue": "{champ} = “{valeur}” is unknown (allowed values: {connues}).",
-      "fond_ignore": "the background photo cannot be read: it is ignored, the rest of the project is opened."
+      "fond_ignore": "the background photo cannot be read: it is ignored, the rest of the project is opened.",
+      "projet_craskine_1": "CRASKINE 1.1 project (web application): converted to the CRASKINE 2 format; it will be saved in this format.",
+      "arc_en_polyligne": "arc converted into a polyline of {segments} segments.",
+      "forme_ignoree": "unknown shape \"{forme}\", ignored.",
+      "bati_fusionne": "second frame \"{nom}\": its shapes join the frame.",
+      "bati_absent_web": "no body was marked as the frame: the frame is empty.",
+      "liaison_ignoree": "incomplete or unknown {type} joint, ignored.",
+      "contact_lineaire_en_glissiere": "linear contact converted into a slider (spatial model: planar contact), equivalent in the plane.",
+      "action_ignoree": "force on an unknown body or on the frame, ignored.",
+      "mode_statique_web": "project in static mode: inertia is disabled (quasi-static computation).",
+      "aucun_solide_web": "the project contains no body."
     },
     "modele_ouvert": "New project from the “{nom}” template.",
     "filtre_excel": "Excel workbook (*.xlsx)",
@@ -878,7 +888,8 @@
     "came_poussoir": "Eccentric cam and roller follower",
     "train_engrenages": "Gear train (1/9 reducer)",
     "train_epicycloidal": "Planetary gear train",
-    "pignon_cremaillere": "Rack and pinion"
+    "pignon_cremaillere": "Rack and pinion",
+    "bielle_manivelle_guidee": "Slider-crank (guided rod end)"
   },
 
   "accroche": {

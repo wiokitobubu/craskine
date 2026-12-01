@@ -81,6 +81,29 @@ def bielle_manivelle(
     return m
 
 
+def bielle_manivelle_guidee(rayon: float = 0.08, bielle: float = 0.1744, vitesse: float = 10.0) -> Mecanisme:
+    """Bielle-manivelle dont l'extrémité de la bielle glisse sur un rail (contact ponctuel).
+
+    Exemple repris de CRASKINE 1.1 : il n'y a pas de piston, l'extrémité B de
+    la bielle reste sur la droite y = 0 (liaison ponctuelle avec le bâti).
+    Mobilité 1, isostatique dans le plan.
+    """
+    m = Mecanisme(titre="Bielle-manivelle (extrémité guidée)")
+    angle = math.radians(60.0)
+    a = (rayon * math.cos(angle), rayon * math.sin(angle))
+    b = (a[0] + math.sqrt(bielle * bielle - a[1] * a[1]), 0.0)
+    manivelle = _barre(m, [(0.0, 0.0), a], "Manivelle", 0.2)
+    tige = _barre(m, [a, b], "Bielle", 0.4)
+    pivot = m.creer_liaison_en("pivot", 0.0, 0.0, ID_BATI, manivelle.id)
+    m.creer_liaison_en("pivot", a[0], a[1], manivelle.id, tige.id)
+    m.creer_liaison_en("ponctuelle", b[0], b[1], ID_BATI, tige.id, angle_axe_global=0.0, nom="Rail")
+    m.creer_moteur(pivot.id, LoiMouvement("vitesse_constante", {"vitesse": vitesse}), nom="Moteur manivelle")
+    m.etude.type = "cinematique"
+    m.etude.duree = 2.0 * math.pi / vitesse
+    m.etude.pas = m.etude.duree / 360.0
+    return m
+
+
 def quatre_barres(
     manivelle: float = 0.10,
     bielle: float = 0.30,
@@ -331,6 +354,7 @@ MODELES: Dict[str, Callable[[], Mecanisme]] = {
 
 EXEMPLES: Dict[str, Callable[[], Mecanisme]] = {
     "bielle_manivelle": lambda: bielle_manivelle(angle_initial=math.radians(50.0)),
+    "bielle_manivelle_guidee": bielle_manivelle_guidee,
     "quatre_barres": quatre_barres,
     "coulisse_retour_rapide": coulisse_a_retour_rapide,
     "pendule_simple": pendule_simple,

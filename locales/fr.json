@@ -836,7 +836,17 @@
       "cercle_invalide": "le cercle « {cercle} » du solide {solide} n'est pas centré sur le point de la liaison.",
       "cercle_deduit": "cercle de la came non précisé : « {cercle} », le seul possible, est utilisé.",
       "option_inconnue": "{champ} = « {valeur} » est inconnu (valeurs admises : {connues}).",
-      "fond_ignore": "la photo de fond est illisible : elle est ignorée, le reste du projet est ouvert."
+      "fond_ignore": "la photo de fond est illisible : elle est ignorée, le reste du projet est ouvert.",
+      "projet_craskine_1": "projet de CRASKINE 1.1 (application web) : converti au format de CRASKINE 2 ; il sera enregistré dans ce format.",
+      "arc_en_polyligne": "arc converti en polyligne de {segments} segments.",
+      "forme_ignoree": "forme « {forme} » inconnue, ignorée.",
+      "bati_fusionne": "second bâti « {nom} » : ses formes rejoignent le bâti.",
+      "bati_absent_web": "aucun solide n'était marqué comme bâti : le bâti est vide.",
+      "liaison_ignoree": "liaison {type} incomplète ou inconnue, ignorée.",
+      "contact_lineaire_en_glissiere": "contact linéaire converti en glissière (modèle spatial : appui plan), équivalente dans le plan.",
+      "action_ignoree": "force sur un solide inconnu ou sur le bâti, ignorée.",
+      "mode_statique_web": "projet en mode statique : l'inertie est désactivée (calcul quasi statique).",
+      "aucun_solide_web": "le projet ne contient aucun solide."
     },
     "modele_ouvert": "Nouveau projet à partir du modèle « {nom} ».",
     "filtre_excel": "Classeur Excel (*.xlsx)",
@@ -878,7 +888,8 @@
     "came_poussoir": "Came excentrique et poussoir à galet",
     "train_engrenages": "Train d'engrenages (réducteur 1/9)",
     "train_epicycloidal": "Train épicycloïdal",
-    "pignon_cremaillere": "Pignon-crémaillère"
+    "pignon_cremaillere": "Pignon-crémaillère",
+    "bielle_manivelle_guidee": "Bielle-manivelle (extrémité guidée)"
   },
 
   "accroche": {

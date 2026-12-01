@@ -1048,6 +1048,10 @@ def _controler_fermeture(lecteur: _Lecteur, mecanisme: Mecanisme) -> None:
 
 def dict_vers_mecanisme(donnees: Any, tolerant: bool = False) -> ResultatLecture:
     """Construit un mécanisme à partir du document déjà décodé."""
+    from .import_web import convertir, est_projet_web
+
+    if est_projet_web(donnees):  # projet de CRASKINE 1.1 (application web)
+        return convertir(donnees, tolerant)
     lecteur = _Lecteur(tolerant)
     rapport = lecteur.rapport
     if not isinstance(donnees, dict):
