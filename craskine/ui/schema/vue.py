@@ -11,7 +11,7 @@ import math
 from typing import Dict, List, Optional, Tuple
 
 from PySide6.QtCore import QPoint, QPointF, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QImage, QKeyEvent, QMouseEvent, QPainter, QPen, QPolygonF, QTransform, QWheelEvent
+from PySide6.QtGui import QColor, QImage, QKeyEvent, QMouseEvent, QPainter, QPen, QPolygonF, QRadialGradient, QTransform, QWheelEvent
 from PySide6.QtWidgets import QWidget
 
 from ...i18n import tr
@@ -528,7 +528,15 @@ class VueSchema(QWidget):
         p.end()
 
     def peindre(self, p: QPainter, decor: bool = True) -> None:
-        p.fillRect(self.rect(), theme.couleur("canevas"))
+        if theme.sombre and decor:
+            # thème sombre : halo discret au centre du plan de travail, comme la vue 3D
+            base = theme.couleur("canevas")
+            halo = QRadialGradient(QPointF(self.width() * 0.5, self.height() * 0.42), max(self.width(), self.height()) * 0.75)
+            halo.setColorAt(0.0, base.lighter(122))
+            halo.setColorAt(1.0, base.darker(112))
+            p.fillRect(self.rect(), halo)
+        else:
+            p.fillRect(self.rect(), theme.couleur("canevas"))
         self._fond(p)
         if decor and self.doc.mecanisme.affichage.get("grille", True):
             self._grille(p)

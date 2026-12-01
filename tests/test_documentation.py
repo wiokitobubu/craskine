@@ -63,8 +63,13 @@ def test_arborescence_du_readme():
         "craskine/ui/schema/vue.py", "craskine/ui/schema/rendu.py", "craskine/ui/schema/outils.py",
         "locales/fr.json", "locales/en.json", "resources/icons/craskine.ico", "resources/themes/style.qss",
         "packaging/craskine.spec", "packaging/build_windows.ps1", "packaging/craskine.iss",
+        # la fusion avec CRASKINE 1.1
+        "craskine/modele/traces.py", "craskine/modele/cotations.py", "craskine/modele/geometrie3d.py", "craskine/modele/scene3d.py",
+        "craskine/geometrie/maillage3d.py", "craskine/calcul/traces.py", "craskine/calcul/assistant.py",
+        "craskine/fichiers/import_web.py", "craskine/fichiers/pdf.py", "craskine/ui/marque.py", "craskine/ui/rapport.py",
+        "resources/icons/craskine_logo.png",
     ]
     for chemin in attendus:
         assert (RACINE / chemin).exists(), chemin
         assert chemin.rsplit("/", 1)[-1].split(".")[0] in arbre, f"{chemin} absent de l'arborescence"
-    assert len(list((RACINE / "resources" / "exemples").glob("*.craskine"))) == 13  # « treize projets »
+    assert len(list((RACINE / "resources" / "exemples").glob("*.craskine"))) == 14  # « quatorze projets »

@@ -7,7 +7,7 @@ Résultat dans ``dist/CRASKINE/`` ::
 
     CRASKINE.exe      le programme (icône et numéro de version intégrés)
     runtime/       ses dépendances : python3xx.dll, Qt6*.dll, modules .pyd, NumPy,
-                   SciPy (intégrateurs), openpyxl (Excel), OpenCV (photos)
+                   SciPy (intégrateurs), openpyxl (Excel), OpenCV (photos), PDFium (PDF)
     locales/       fr.json, en.json : textes de l'interface
     resources/     icons/, themes/, exemples/
 
@@ -79,11 +79,18 @@ VSVersionInfo(
     return str(chemin)
 
 
+# PDFium (import des schémas en PDF) : sa bibliothèque native et ses fichiers de version
+# sont recueillis explicitement, sans dépendre de la présence d'un « hook » PyInstaller.
+from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs  # noqa: E402
+
+PDFIUM_BINAIRES = collect_dynamic_libs("pypdfium2_raw")
+PDFIUM_DONNEES = collect_data_files("pypdfium2_raw") + collect_data_files("pypdfium2")
+
 analyse = Analysis(
     [str(RACINE / "main.py")],
     pathex=[str(RACINE)],
-    binaries=[],
-    datas=[],
+    binaries=PDFIUM_BINAIRES,
+    datas=PDFIUM_DONNEES,
     # Intégrateurs choisis par leur nom (solve_ivp(method="Radau")) : importés à l'exécution.
     hiddenimports=["scipy.integrate._ivp.radau", "scipy.integrate._ivp.bdf", "scipy.integrate._ivp.lsoda", "scipy.integrate._ivp.rk"],
     hookspath=[],

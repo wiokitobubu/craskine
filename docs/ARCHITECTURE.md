@@ -5,12 +5,12 @@
 CRASKINE est découpé en couches qui ne dépendent que des couches situées en dessous :
 
 ```text
-          ui            interface Qt : fenêtre, schéma, panneaux, tutoriel, cours
+          ui            interface Qt : accueil, fenêtre, schéma, vue 3D, panneaux, rapport, tutoriel, cours
            │
    ┌───────┼────────┬────────┐
 fichiers  calcul   vision   i18n   lecture/écriture/Excel · solveur · photos · traduction
    └───────┼────────┴────────┘
-        modele              solides, liaisons, actions, moteurs, étude, photo de fond
+        modele              solides, liaisons, actions, moteurs, étude, photo de fond, traces, cotations, 3D
            │
  geometrie · physique · util
 ```
@@ -22,6 +22,41 @@ Deux règles tiennent l'ensemble :
 - **Le moteur ne parle pas français.** Une erreur de calcul ou de lecture porte un *code*
   et des paramètres (`ErreurCalcul("mobilite_non_pilotee", mobilite=2)`), jamais une
   phrase. Le texte affiché vient de `locales/<langue>.json`.
+
+## La fusion de CRASKINE 1.1 et de Sikax
+
+CRASKINE 2.0 est né de deux applications :
+
+| | CRASKINE 1.1 | Sikax 2.0 |
+|---|---|---|
+| Forme | un fichier HTML/JavaScript (canvas 2D), dans le navigateur | application de bureau Python, PySide6 (Qt 6) |
+| Points forts | écran de démarrage animé, identité visuelle, esquisse (rectangle, polygone, arc, cotation), assistant de correction, trajectoires, rapport, courbes statiques en balayage | moteur de calcul (cinématique, PFS, PFD avec SciPy), validation de l'isostatisme plan et spatial, engrenages et cames, lecteur de fichiers robuste, Excel, tutoriel, cours, distribution Windows, environ 700 tests |
+
+**Le socle est Sikax**, renommé `craskine` : son moteur, ses fichiers et ses tests
+couvrent ce que le cahier des charges demande d'exact (torseurs, mobilité,
+hyperstatisme), et une application de bureau donne la fenêtre Windows, l'icône dans la
+barre des tâches et le fonctionnement hors ligne demandés. Copier le HTML de CRASKINE 1.1
+dans une vue web aurait juxtaposé deux moteurs de calcul et deux formats ; chaque
+fonction de CRASKINE 1.1 a donc été **portée** dans l'architecture de Sikax, en Python,
+avec ses tests :
+
+| Fonction de CRASKINE 1.1 | Où elle vit maintenant |
+|---|---|
+| démarrage animé (canvas → `QPainter`, même tracé, mêmes durées) | `ui/accueil/animation.py`, `ecran_demarrage.py` |
+| page d'accueil, bandeau, identité (couleurs, polices, devise, logo) | `ui/accueil/page_accueil.py`, `bandeau.py`, `ui/marque.py`, `resources/themes/` |
+| projets `.craskine` / `.solve` de l'application web | `fichiers/import_web.py` |
+| courbes par type d'étude, balayage statique | `ui/panneaux/courbes.py`, `calcul/simulation.py` |
+| trajectoires (outil *Tracer*) | `modele/traces.py`, `calcul/traces.py`, `ui/panneaux/trajectoires.py` |
+| assistant de correction | `calcul/assistant.py`, `ui/panneaux/assistant.py` |
+| rectangle, polygone, arc, cotation de contrôle | `ui/schema/outils.py`, `modele/cotations.py` |
+| rapport PDF | `ui/rapport.py` |
+| import d'un PDF (pdf.js téléchargé → PDFium local) | `fichiers/pdf.py` |
+| auto-test du solveur au démarrage | `application.auto_test_solveur` |
+
+S'y ajoute ce qu'aucune des deux n'avait : la représentation 3D (`modele/geometrie3d.py`,
+`modele/scene3d.py`, `geometrie/maillage3d.py`, `ui/vue3d/`). Le format de fichier passe
+en version 3 ; les projets des deux applications s'ouvrent (voir
+[FORMAT_FICHIER.md](FORMAT_FICHIER.md)).
 
 ## Correspondance avec OpenMeca
 
@@ -119,7 +154,9 @@ modification.
 | `statique.py` | PFS, recherche de position d'équilibre |
 | `dynamique.py` | PFD : `scipy.integrate.solve_ivp` (Radau, BDF, LSODA, DOP853, RK45), lagrangien augmenté, méthodes de repli, détection d'emballement |
 | `enregistreur.py`, `resultats.py` | grandeurs de sortie (dont `Ft`, `Fr`, `Fn` des contacts), zones de points morts, export CSV pour les scripts |
-| `simulation.py` | `lancer_etude(mecanisme)` : point d'entrée unique |
+| `simulation.py` | `lancer_etude(mecanisme)` : point d'entrée unique ; balayage statique |
+| `traces.py` | position, vitesse et accélération exactes des points suivis, ajoutées aux résultats |
+| `assistant.py` | `diagnostiquer(mecanisme)` : constats et corrections, chacune essayée sur une copie du modèle avant d'être proposée |
 
 Toutes les résolutions linéaires passent par la décomposition en valeurs singulières : un
 mécanisme hyperstatique (équations liées) ou mobile (inconnues en trop) ne fait pas
@@ -174,14 +211,30 @@ l'intégrateur ne laisse jamais passer d'exception (LSODA est écrit en Fortran 
 exception levée dans un de ses rappels, hors du fil principal, arrêterait le programme) ;
 l'annulation et les erreurs sont notées puis levées une fois l'intégrateur sorti.
 
-Le panneau *Courbes* (`panneaux/courbes.py`) montre par défaut un tableau de bord de six
-graphes (position, vitesse, accélération, efforts, couples, énergie) avec pyqtgraph ; le
-mode *personnalisé* trace les grandeurs choisies, l'une en fonction de l'autre si besoin.
+Le panneau *Courbes* (`panneaux/courbes.py`) est organisé par type d'étude
+(cinématique, statique, dynamique). `Document.resultats_par_categorie` garde les derniers
+résultats de chaque type tant que le modèle mécanique n'a pas changé (une modification
+qui ne touche pas au calcul, comme un titre, une cote ou la représentation 3D, ne les
+efface pas). Chaque type a ses courbes (objet, grandeur, couleur, visibilité) et son axe
+horizontal ; les courbes de même unité partagent une bande, les trajectoires gardent
+leurs proportions, une statique en une seule position se lit en diagrammes en barres.
 Les zones de points morts y sont grisées.
+
+La vue 3D (`ui/vue3d/vue.py`) est dessinée avec `QPainter`, sans OpenGL : les pièces sont
+des prismes (contour extrudé), triés de l'arrière vers l'avant (algorithme du peintre),
+faces cachées retirées, éclairage diffus et spéculaire. Une scène de quelques milliers de
+faces se dessine en quelques millisecondes et fonctionne sur tout poste Windows, même
+sans pilote graphique. Le panneau `page.py` règle les dimensions et leur confirmation.
+
+`rapport.py` compose le rapport PDF avec `QTextDocument` et le pagine lui-même : un titre
+n'est jamais laissé seul en bas de page, chaque page a son pied numéroté ; schéma, courbes
+et vue 3D sont redessinés en couleurs claires (`theme.pour_impression()`), quel que soit le
+thème de l'écran.
 
 Aide et apprentissage :
 
-- `tutoriel/` : la fenêtre de bienvenue (`accueil.py`), la superposition qui assombrit la
+- `accueil/` : l'écran de démarrage animé et la page d'accueil de CRASKINE ;
+- `tutoriel/` : la superposition qui assombrit la
   fenêtre et met en lumière l'outil présenté (`superposition.py`), les étapes
   (`etapes.py`) et leurs animations dessinées avec `QPainter` (`demos.py`). Une animation
   peut être remplacée par un fichier `resources/tutoriel/<étape>.gif`, lu par `QMovie` ;
@@ -225,18 +278,19 @@ Une entrée dans `LOIS` (`modele/lois.py`) avec ses paramètres, une branche dan
 
 Copier `locales/fr.json`, traduire. Rien d'autre.
 
-### Vers la 3D
+### Vers le calcul en 3D
 
-Ce qui est déjà prêt :
+La vue 3D existe ; le **calcul** spatial reste à écrire. Ce qui est déjà prêt :
 
 - `physique/torseur.py` est écrit en 3D ;
 - `modele/catalogue_spatial.py` décrit les liaisons normalisées par leurs mobilités
   (rotation ou translation, axe), et `calcul/topologie.py` sait déjà en tirer mobilité et
   hyperstatisme dans l'espace ;
 - le format de fichier porte un champ `dimension` ;
+- `ui/vue3d` dessine des solides en volume posés par le calcul ;
 - le modèle ne contient aucune équation.
 
 Ce qu'il reste à écrire : une pose 3D (position et quaternion) dans `geometrie/repere.py`,
-un `calcul/contraintes_3d.py` et un `SystemeMecanique` à 6 coordonnées par solide, et
-une vue 3D. Le reste (document, fichiers, panneaux, traduction, résultats) est
-indépendant de la dimension.
+un `calcul/contraintes_3d.py` et un `SystemeMecanique` à 6 coordonnées par solide. Le
+reste (document, fichiers, panneaux, traduction, résultats) est indépendant de la
+dimension.

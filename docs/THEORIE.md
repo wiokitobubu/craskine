@@ -226,6 +226,12 @@ Dans la configuration donnée : `Φqᵀ · λ = Q`.
 - Mobilité non bloquée : le système n'a de solution que si les actions ne travaillent
   pas dans cette mobilité. Sinon CRASKINE indique que le mécanisme n'est pas en équilibre.
 
+**Balayage statique.** Avec `etude.balayage`, la statique est résolue à chaque position
+imposée par les moteurs au cours du temps (comme les courbes statiques de CRASKINE 1.1) :
+la position vient de l'étude cinématique, les efforts du PFS ci-dessus, sans effets
+d'inertie. Il faut au moins un moteur ; sinon il n'y a pas de positions à parcourir et
+CRASKINE le dit.
+
 **Position d'équilibre.** Le mécanisme est déplacé dans la direction `N·Nᵀ·Q` (la
 projection des actions sur les mouvements permis, N base du noyau de `Φq`), avec un pas
 qui s'allonge tant que la direction se confirme et se raccourcit quand elle s'inverse.
@@ -314,7 +320,37 @@ opération propage le triplet (valeur, dérivée, dérivée seconde). Vitesses e
 accélérations imposées sont donc exactes. L'analyse de l'expression n'utilise pas
 `eval` : seuls les opérateurs, fonctions et noms d'une liste blanche sont acceptés.
 
-## 10. Validation numérique
+## 10. Points suivis, cotations, représentation 3D
+
+**Points suivis.** Un point `P` fixe dans un solide (coordonnées locales `p`, centre de
+gravité local `g`) n'a pas besoin d'être calculé à part : avec `b = R(θ)·(p − g)`, le
+champ des vitesses et des accélérations d'un solide donne exactement
+
+```text
+xP = xG + bx                    yP = yG + by
+vPx = vGx − by·ω                vPy = vGy + bx·ω
+aPx = aGx − by·α − bx·ω²        aPy = aGy + bx·α − by·ω²
+```
+
+à partir des grandeurs du centre de gravité déjà calculées. Les tests comparent ces
+valeurs à celles d'un point du schéma calculé directement : l'écart reste sous 10⁻¹².
+
+**Cotations de contrôle.** Une cote relie deux points fixés chacun dans un solide ; sa
+longueur à l'instant `t` se lit sur les poses calculées des deux solides. Sur une
+bielle-manivelle centrée, la cote entre l'axe de la manivelle et l'axe du piston varie de
+`L − r` à `L + r` : sa course vaut `2r`, ce que vérifie un test.
+
+**Représentation 3D.** Les solides sont rangés en **couches** parallèles au plan du
+mouvement. Deux éléments en contact (roues qui engrènent, came et poussoir) doivent être
+dans la même couche ; deux solides articulés l'un sur l'autre doivent être dans des
+couches différentes (sinon les pièces se traverseraient). Les cercles de chaque solide
+sont regroupés par une union-find sur les contacts, puis chaque groupe reçoit la
+première couche libre compatible avec ses articulations. Les volumes sont des prismes
+(contour du solide extrudé sur son épaisseur) ; les dents des roues sont calées en phase
+pour être en prise au point de contact. La pose de chaque pièce à l'instant affiché est
+celle du calcul plan : la vue 3D ne calcule rien de plus.
+
+## 11. Validation numérique
 
 | Cas | Référence | Écart constaté |
 |---|---|---|
@@ -333,3 +369,6 @@ accélérations imposées sont donc exactes. L'analyse de l'expression n'utilise
 | Train épicycloïdal (couronne fixe) | formule de Willis | < 10⁻⁶ |
 | Came excentrique, poussoir à pointe, galet ou plateau, deux tours | levée analytique | < 10⁻¹⁰ m |
 | Piston piloté sur toute sa course, deux tours de manivelle | géométrie exacte de la bielle-manivelle | < 2·10⁻¹⁰ m ; 720° sans saut ; effort moteur borné (< 260 N) |
+| Point suivi au milieu d'une bielle (position, vitesse, accélération) | point du schéma calculé directement | < 10⁻¹² |
+| Cotation axe de manivelle – axe de piston | course `2r` | < 10⁻⁶ relatif |
+| Bielle-manivelle enregistrée par CRASKINE 1.1, ouverte et calculée dans CRASKINE 2.0 | position analytique du piston | < 10⁻¹⁴ m |

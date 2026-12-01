@@ -1,22 +1,31 @@
-## Nouveautés de CRASKINE 2.0
+## CRASKINE 2.0 : Create, Analyze and Simulate a Kinematic Diagram
 
-- **Calcul stable.** La dynamique utilise les intégrateurs de SciPy (Radau par défaut,
-  BDF, LSODA, DOP853, RK45, au choix dans l'étude). Les points morts sont franchis sans
-  efforts démesurés ; un mécanisme qui s'emballe est arrêté avec un message clair.
-- **Courbes.** Position, vitesse, accélération, efforts et couples s'affichent
-  directement dans l'onglet *Courbes*. Export des résultats vers **Excel** (`.xlsx`),
-  avec les graphiques.
-- **Cercles, cames, engrenages.** Outil *Cercle* (disque, came excentrique), contact
-  came-poussoir (pointe, galet, plateau), engrenages extérieur, intérieur et
-  pignon-crémaillère (module, nombres de dents, angle de pression, rendement). Liaison
-  directe entre deux solides en deux clics. Nouveaux modèles : came et poussoir, train
-  d'engrenages, train épicycloïdal, pignon-crémaillère.
-- **Apprendre.** Fenêtre de bienvenue, tutoriel animé (`F1`), fiches de cours et
-  boutons « ? » (cinématique, statique, dynamique, moment, torseur, inertie, engrenages…).
-- **Partir d'une photo.** Import d'une photo de schéma en fond, étalonnage par deux
-  clics, détection automatique des barres, disques et pivots.
+CRASKINE 2.0 réunit CRASKINE 1.1 (application web) et Sikax (application de bureau) en
+une seule application Windows.
 
-Les projets de la version 1 s'ouvrent tels quels.
+- **L'identité de CRASKINE.** Démarrage animé, page d'accueil (projets récents,
+  exemples, prise en main), couleurs de CRASKINE, nouveau logo dans la barre
+  supérieure, l'icône du programme et la barre des tâches.
+- **Courbes par type d'étude.** *Cinématique*, *Statique*, *Dynamique* : objet,
+  grandeur, axe horizontal (temps, angle ou toute grandeur), plusieurs courbes, couleurs,
+  curseur synchronisé avec l'animation, export PNG et CSV. Uniquement des résultats
+  calculés.
+- **Transformer en 3D.** Le mécanisme en volume : rotation, zoom, vue éclatée,
+  isolement d'une pièce, dimensions proposées à confirmer, retour au 2D.
+- **Assistant de correction.** Ce qui empêche le calcul, expliqué, avec des corrections
+  vérifiées avant d'être proposées.
+- **Esquisse.** Rectangle, polygone régulier, arc ; **cotations de contrôle** qui suivent
+  le mouvement et donnent la course.
+- **Trajectoires.** La trajectoire de n'importe quel point d'un solide, en direct.
+- **Rapport PDF.** Schéma, solides, liaisons, mobilité, torseurs, courbes, 3D,
+  diagnostic, en un clic.
+- **Schémas en PDF.** Un schéma fourni en PDF s'importe comme une photo, hors ligne.
+- Et tout Sikax : liaisons (pivot, glissière, encastrement, ponctuelle, engrenages,
+  cames), validation de l'isostatisme dans le plan et dans l'espace, études statique,
+  cinématique et dynamique, export Excel, tutoriel et fiches de cours.
+
+Les projets de CRASKINE 1.1 (`.craskine`, `.solve`) et de Sikax (`.sikax`) s'ouvrent tels
+quels.
 
 ## Installer
 
@@ -31,5 +40,4 @@ Au premier lancement, Windows peut afficher « Windows a protégé votre ordinat
 le programme n'est pas signé. Cliquez sur *Informations complémentaires*, puis sur
 *Exécuter quand même*.
 
-Pour commencer : répondez à la question de bienvenue, ou *Fichier → Exemples →
-Bielle-manivelle*, puis `F5`.
+Pour commencer : sur la page d'accueil, choisissez l'exemple *Bielle-manivelle*, puis `F5`.

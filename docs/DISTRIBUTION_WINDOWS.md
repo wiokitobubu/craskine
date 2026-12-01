@@ -56,9 +56,12 @@ dist\CRASKINE\CRASKINE.exe
 Toujours fabriquer depuis un environnement qui ne contient **que** les dépendances de
 CRASKINE : PyInstaller embarque ce qu'il trouve, et un environnement chargé (matplotlib,
 pandas, PyTorch…) donnerait une distribution de plusieurs centaines de mégaoctets.
-Depuis la version 2, les dépendances comprennent SciPy (intégrateurs de la dynamique),
-openpyxl (export Excel) et OpenCV sans interface (`opencv-python-headless`, détection des
-formes d'une photo) : la distribution est donc plus lourde qu'en version 1.
+Les dépendances comprennent SciPy (intégrateurs de la dynamique), openpyxl (export
+Excel), OpenCV sans interface (`opencv-python-headless`, détection des formes d'une
+photo) et PDFium (`pypdfium2`, schémas fournis en PDF). La recette recueille
+explicitement la bibliothèque native de PDFium, et l'auto-contrôle de l'exécutable
+importe un PDF et écrit un rapport PDF : une distribution où PDFium manquerait échoue
+à l'étape 4.
 
 ## La recette `craskine.spec`
 
@@ -134,15 +137,17 @@ elle se télécharge alors sans compte depuis la page des versions du dépôt.
 
 ## Ce qui a été vérifié, et ce qui ne l'a pas été
 
-PyInstaller ne fabrique que pour le système sur lequel il tourne. La recette a été
-exécutée sur macOS, avec Python 3.9 puis Python 3.13 et les versions les plus récentes de
-PySide6, NumPy et pyqtgraph : le dossier produit a la disposition décrite ci-dessus et
-son exécutable passe l'auto-contrôle, lancé depuis un autre dossier. **La fabrication
-sous Windows elle-même n'a pas pu être essayée** : le script PowerShell, l'intégration de
-l'icône et du bloc de version, l'installateur Inno Setup et le flux GitHub sont écrits
-selon la documentation de ces outils, mais restent à valider au premier essai sur un
-poste Windows. L'étape 4 du script est là pour cela : elle échoue clairement si quelque
-chose manque.
+PyInstaller ne fabrique que pour le système sur lequel il tourne. La distribution Windows
+est donc fabriquée par l'intégration continue de GitHub (`.github/workflows/windows.yml`,
+machine `windows-latest`) : toute la suite de tests, puis `build_windows.ps1`, puis
+l'auto-contrôle de `CRASKINE.exe` (calcul de chaque exemple, fenêtre construite, import
+d'un PDF, vue 3D, rapport PDF). Une étiquette de version ne publie l'archive que si tout
+cela réussit. Sur macOS, la suite de tests et l'auto-contrôle passent avec Python 3.9.
+
+Ce qui n'est **pas** vérifié automatiquement : l'usage à la main sur un poste Windows
+réel (affichage à 125 % ou 150 %, double écran, antivirus, avertissement SmartScreen).
+C'est à faire au premier essai ; l'auto-contrôle (`CRASKINE.exe --autotest --rapport
+autotest.txt`) aide à diagnostiquer un poste où l'application ne démarre pas.
 
 La disposition `"plate"` est réservée à Windows. Sur un disque insensible à la casse où
 l'exécutable s'appelle `CRASKINE` sans extension (macOS), il entre en conflit avec le paquet

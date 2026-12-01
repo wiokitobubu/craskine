@@ -9,7 +9,7 @@ Le fichier se lit et se corrige dans n'importe quel éditeur de texte.
 ```json
 {
   "format": "craskine",
-  "version": 2,
+  "version": 3,
   "dimension": 2,
   "meta": { "titre": "Pendule simple", "auteur": "", "description": "" },
   "unites": { "longueur": "mm", "angle": "deg" },
@@ -61,7 +61,7 @@ Le fichier se lit et se corrige dans n'importe quel éditeur de texte.
 | `id` | identifiant unique. Le bâti est `S0`. |
 | `bati` | `true` pour le bâti (un seul). |
 | `pose` | position de l'origine du repère du solide et `angle`, dans le repère global. |
-| `points` | points du solide, dans **son** repère. |
+| `points` | points du solide, dans **son** repère : `id`, `nom`, `x`, `y` ; (version 3) `"auxiliaire": true` pour un point de construction (sommet intermédiaire d'un arc), dessiné sans pastille ni nom. |
 | `segments` | paires de points reliées par un trait (le « squelette » dessiné). |
 | `cercles` | (version 2) cercles du solide : `id`, `centre` (un point du solide), `rayon` (m). Un disque, une came excentrique, le cercle primitif d'une roue dentée. |
 | `inertie` | `masse`, centre de gravité `g` dans le repère du solide, moment d'inertie `jz` en G. |
@@ -144,7 +144,9 @@ bilatéral ; un changement de signe de l'effort normal est signalé comme un dé
 `gravite` (m/s²), `inertie` (prise en compte de M·q'' en cinématique), `tolerance`
 (fermeture des liaisons, m) et `precision` (tolérance relative de l'intégrateur). Depuis
 la version 2, `methode` choisit l'intégrateur de l'étude dynamique : `Radau` (par
-défaut), `BDF`, `LSODA`, `DOP853` ou `RK45`.
+défaut), `BDF`, `LSODA`, `DOP853` ou `RK45`. Depuis la version 3, `balayage` (`true`)
+fait d'une étude statique un balayage : le PFS est résolu à chaque position imposée par
+les moteurs, comme les courbes statiques de CRASKINE 1.1.
 
 ### `fond`
 
@@ -160,7 +162,48 @@ le projet** : un fichier envoyé à quelqu'un d'autre garde sa photo.
 | `opacite`, `visible`, `nom` | affichage |
 
 Une photo illisible (base64 invalide, image d'un autre format, valeur hors bornes) est
-écartée avec un avertissement : le reste du projet s'ouvre normalement.
+écartée avec un avertissement : le reste du projet s'ouvre normalement. Un schéma importé
+d'un PDF y est enregistré comme une image PNG de sa première page.
+
+### `points_suivis`
+
+(version 3, facultatif) Points dont la trajectoire est tracée (outil *Tracer*) : `id`,
+`solide` (pas le bâti), `x`, `y` dans le repère du solide (m), `nom`, `couleur`
+(`#RRGGBB`). Leurs positions, vitesses et accélérations ne sont pas enregistrées : elles
+se déduisent exactement des résultats du calcul.
+
+```json
+"points_suivis": [ { "id": "T1", "solide": "S2", "x": 0.075, "y": 0.0, "nom": "Milieu", "couleur": "#35D4FF" } ]
+```
+
+### `cotations`
+
+(version 3, facultatif) Cotations de contrôle : une distance mesurée, jamais imposée.
+Chaque extrémité (`a`, `b`) est fixée dans le repère d'un `solide` (le bâti pour un point
+du plan) ; `decalage` place la ligne de cote (m, 0 : automatique).
+
+```json
+"cotations": [
+  { "id": "D1", "nom": "Course", "a": { "solide": "S0", "x": 0.0, "y": 0.0 },
+    "b": { "solide": "S3", "x": 0.0, "y": 0.0 }, "decalage": 0.0 }
+]
+```
+
+### `representation_3d`
+
+(version 3, facultatif) Dimensions de la vue 3D (« Transformer en 3D »). Les longueurs
+viennent du schéma ; seules les dimensions hors du plan sont enregistrées, avec leur
+statut : une valeur proposée par CRASKINE reste `"confirme": false` tant que
+l'utilisateur ne l'a pas validée.
+
+| Champ | Sens |
+|---|---|
+| `jeu` | jeu entre deux couches voisines (m) |
+| `solides` | par solide : `forme` (`barre`, `plaque`, `disque`, `bloc` ; pour le bâti `supports` ou `masque`), `epaisseur`, `largeur` (m), `couche` (entier), `confirme` |
+| `liaisons` | par pivot : `diametre` de l'axe (m), `confirme` |
+
+Un élément invalide (solide inconnu, valeur négative) est écarté avec un avertissement ;
+une section illisible est ignorée sans empêcher l'ouverture du projet.
 
 ## Ce que fait le lecteur
 
@@ -226,12 +269,32 @@ exactement égal au projet enregistré, sans perte d'arrondi.
 contient une fonction par passage de version ; elles s'enchaînent à la lecture. Un
 fichier plus récent que l'application est lu au mieux, avec un avertissement.
 
-| Version | CRASKINE | Changements |
+| Version | Application | Changements |
 |---|---|---|
-| 1 | 1.0 | format initial |
-| 2 | 2.0 | `cercles` des solides, liaisons `engrenage` et `came`, `etude.methode`, `fond` |
+| 1 | Sikax 1.0 | format initial (`"format": "sikax"`, extension `.sikax`) |
+| 2 | Sikax 2.0 | `cercles` des solides, liaisons `engrenage` et `came`, `etude.methode`, `fond` |
+| 3 | CRASKINE 2.0 | `"format": "craskine"` (extension `.craskine`), `points_suivis`, `cotations`, `representation_3d`, `etude.balayage`, points `auxiliaire` |
 
-La version 2 n'ajoute que des éléments facultatifs : un fichier de version 1 s'ouvre tel
-quel dans CRASKINE 2 (intégrateur par défaut : Radau) et s'enregistre ensuite en version 2.
-Dans l'autre sens, CRASKINE 1.0 signale ce qu'il ne connaît pas : un projet avec engrenages
-ou cames ne s'y ouvre qu'en mode tolérant, sans ces liaisons.
+Chaque version n'ajoute que des éléments facultatifs : un projet de Sikax (versions 1 et 2)
+s'ouvre tel quel dans CRASKINE 2.0 et s'enregistre ensuite en version 3.
+
+## Projets de CRASKINE 1.1
+
+CRASKINE 1.1 (application web) enregistrait ses projets dans un JSON d'une autre forme
+(`{ "v": 1, "M": { "bodies", "joints", "forces", "dims" }, "BG", "mode", "gv" }`, ou le
+modèle seul dans un `.solve`). `craskine/fichiers/import_web.py` le reconnaît et le
+convertit à l'ouverture ; le compte rendu de lecture dit ce qui a été adapté.
+
+| CRASKINE 1.1 | CRASKINE 2.0 |
+|---|---|
+| corps `bodies` et leurs formes (`line`, `rect`, `poly`, `pline`, `point`, `circle`) | solides : points, segments, cercles ; masse `m`, inertie `J`, centre de gravité `g` repris |
+| forme `arc` | contour de l'arc, sommets intermédiaires en points de construction |
+| liaisons `rev`, `pri`, `fix`, `pg` | pivot, glissière, encastrement, ponctuelle |
+| contact linéaire `cl` | glissière réalisée en appui plan (même mobilité dans le plan) |
+| moteur d'un pivot (`q`, `w`, `al`) | moteur à vitesse constante ou uniformément accéléré |
+| `forces` (`fx`, `fy`, couple `c`) | forces et couples |
+| cotations `dims` | cotations de contrôle sur le bâti |
+| fond `BG` (image, position, opacité) | photo de fond, même placement |
+| `mode` statique, pesanteur `gv` | étude sans effets d'inertie, pesanteur |
+
+L'enregistrement se fait ensuite au format `.craskine` version 3 décrit plus haut.

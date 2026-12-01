@@ -157,14 +157,28 @@ class Vue3D(QWidget):
         return s.min(axis=0), s.max(axis=0)
 
     # ---------------------------------------------------------------- caméra
-    def ajuster(self) -> None:
+    def ajuster(self, largeur: float = 0.0, hauteur: float = 0.0, marge: float = 1.12) -> None:
+        """Cadre la scène au plus juste : les coins de sa boîte, vus de la caméra, tiennent dans la vue (largeur et hauteur)."""
         boite = self.boite()
         if boite is None:
             return
         bas, haut = boite
-        self.camera.cible = (bas + haut) / 2
+        centre = (bas + haut) / 2
+        self.camera.cible = centre
+        coins = np.array([[x, y, z] for x in (bas[0], haut[0]) for y in (bas[1], haut[1]) for z in (bas[2], haut[2])]) - centre
+        _, droite, vers_le_haut, avant = self.camera.axes()
+        x, y, z = np.abs(coins @ droite) * marge, np.abs(coins @ vers_le_haut) * marge, coins @ avant
+        largeur, hauteur = largeur or self.width(), hauteur or self.height()
+        tangente_v = math.tan(math.radians(self.camera.champ) / 2)
+        tangente_h = tangente_v * max(largeur, 1.0) / max(hauteur, 1.0)
         rayon = max(float(np.linalg.norm(haut - bas)) / 2, 1e-4)
-        self.camera.distance = rayon / math.sin(math.radians(self.camera.champ) / 2) * 1.08
+        if self.camera.perspective:
+            # profondeur d'un coin depuis l'œil : distance + z ; il doit voir |x| et |y| sous les demi-champs
+            distance = float(np.max(np.maximum(x / tangente_h, y / tangente_v) - z))
+            distance = max(distance, float(np.max(-z)) + 0.2 * rayon)
+        else:
+            distance = float(max(np.max(x) / tangente_h, np.max(y) / tangente_v))
+        self.camera.distance = max(distance, 1e-4)
         self.update()
 
     def vue(self, nom: str) -> None:

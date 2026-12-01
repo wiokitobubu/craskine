@@ -1,28 +1,42 @@
 # CRASKINE
 
+**CRASKINE : Create, Analyze and Simulate a Kinematic Diagram.**
+
 CRASKINE est une application d'ingénierie mécanique écrite en Python. Elle permet de
 **dessiner** le schéma cinématique d'un mécanisme plan, de **valider** sa mobilité et son
-isostatisme, puis de **calculer** sa cinématique, sa statique (PFS) et sa dynamique (PFD),
-et d'en **tracer** les résultats.
+isostatisme, de **calculer** sa cinématique, sa statique (PFS) et sa dynamique (PFD), d'en
+**tracer** les résultats, de le **voir en 3D** et d'en **éditer un rapport**.
 
-![CRASKINE, thème sombre](docs/images/craskine_sombre.png)
+![CRASKINE, thème sombre : bielle-manivelle en étude dynamique](docs/images/craskine_sombre.png)
+
+CRASKINE 2.0 réunit deux applications : **CRASKINE 1.1**, application web d'une seule page
+(écran de démarrage animé, identité visuelle, esquisse, assistant de correction,
+trajectoires, rapport), et **Sikax**, application de bureau PySide6 (moteur de calcul,
+validation de l'isostatisme, bibliothèque de liaisons, études, courbes, fichiers). Le
+résultat est une seule application de bureau : l'identité et l'accueil de CRASKINE, le
+moteur et l'espace de travail de Sikax, et les fonctions des deux. Les projets de
+CRASKINE 1.1 (`.craskine` de l'application web, `.solve`) et de Sikax (`.sikax`) s'ouvrent
+directement.
 
 | Besoin du cahier des charges | Dans CRASKINE |
 |---|---|
-| Schéma cinématique 2D (solides, points, liaisons) | Outils de dessin à la souris, arbre du modèle, panneau de propriétés |
-| Thème sombre | Thème par défaut ; bouton lune/soleil de la barre d'outils, menu Affichage ou `Ctrl+T` pour passer au thème clair. Le choix est mémorisé |
-| Enregistrer / ouvrir, lecture robuste | Format `.craskine` (JSON), lecteur à diagnostics complets, écriture atomique |
-| Validation de l'isostatisme | Panneau *Validation* : mobilité `m`, hyperstatisme `h`, graphe des liaisons, dans le plan **et** dans l'espace |
-| Actions mécaniques, inertie | Forces, couples, ressorts-amortisseurs, pesanteur ; masse, centre de gravité, moment d'inertie |
-| Configuration initiale et mouvement | Outil *Manipuler*, position des liaisons, moteurs à lois de mouvement |
-| Cinématique, torseurs par PFS/PFD | Trois études : statique, cinématique (dynamique inverse), dynamique |
-| Courbes | Panneau *Courbes* : tableau de bord (position, vitesse, accélération, efforts, couples, énergie) ou courbes au choix ; animation ; export **Excel** (`.xlsx`) et image |
-| Solveur stable, points morts | Intégrateurs SciPy (Radau par défaut, BDF, LSODA…), efforts bornés et points morts franchis, emballement détecté et expliqué |
-| Cercles, cames, engrenages | Outil *Cercle* (disque, came excentrique), contact came-poussoir (pointe, galet, plateau), engrenages extérieur, intérieur, pignon-crémaillère avec rendement |
-| Prise en main | Fenêtre de bienvenue, tutoriel animé (`F1`), fiches de cours et boutons « ? » (`Maj+F1`) |
-| Photo d'un schéma | Import d'une photo en fond, étalonnage par deux clics, détection automatique des barres, disques et pivots (OpenCV) |
+| Écran de démarrage, animation, identité | Démarrage animé et page d'accueil de CRASKINE (projets récents, exemples, prise en main) ; couleurs et typographie de CRASKINE 1.1 ; logo « CR » dans la barre supérieure et en icône Windows, absent de l'animation d'accueil |
+| Schéma cinématique 2D | Outils de dessin à la souris (barre, point, cercle, rectangle, polygone régulier, arc), arbre du modèle, panneau de propriétés |
+| Bibliothèque de liaisons | Pivot, glissière, encastrement, ponctuelle, engrenages (extérieur, intérieur, crémaillère), came-poussoir ; modèle spatial de chaque liaison (pivot glissant, rotule, appui plan…) |
+| Mobilité et hyperstatisme | Panneau *Validation* : `m`, `h`, détail du calcul, graphe des liaisons, dans le plan **et** dans l'espace |
+| Assistant de correction | Constats (mécanisme libre, surpiloté, hyperstatique, non assemblé, position singulière…) et corrections **vérifiées sur une copie** avant d'être proposées, appliquées en aperçu |
+| Études et torseurs | Statique (PFS, en une position ou en balayage), cinématique, dynamique (PFD) ; torseurs de liaison, efforts moteurs, énergie |
+| Courbes | Onglet *Courbes* par type d'étude (**Cinématique**, **Statique**, **Dynamique**) : objet, grandeur, axe horizontal (temps, angle ou toute autre grandeur), plusieurs courbes, affichage, couleurs, curseur synchronisé avec l'animation, export **PNG** et **CSV** ; uniquement des résultats calculés |
+| Trajectoires | Outil *Tracer* (`T`) : la trajectoire d'un point quelconque d'un solide, tableau en direct, export CSV |
+| Cotations de contrôle | Outil *Cotation* (`Maj+D`) : une distance mesurée, jamais imposée ; minimum, maximum et course au cours du mouvement |
+| Transformer en 3D | Onglet *Vue 3D* : solides, axes et liaisons en volume, rotation, zoom, déplacement, vue éclatée, isolement d'une pièce ; dimensions proposées **à confirmer** (rien n'est inventé en silence), retour au 2D à tout moment |
+| Rapport | *Fichier → Rapport d'analyse (PDF)* (`Ctrl+Maj+R`) : schéma, solides, liaisons, mobilité, torseurs, courbes, trajectoires, cotations, 3D, diagnostic |
+| Import de schémas | Photo **ou PDF** en fond (rendu hors ligne), étalonnage par deux clics, détection automatique des barres, disques et pivots |
+| Enregistrer, ouvrir, exporter | Format `.craskine` (JSON) version 3, lecteur à diagnostics complets, écriture atomique ; export Excel (`.xlsx`) avec graphiques, image PNG ou SVG |
+| Exemples | Quatorze mécanismes de référence (bielle-manivelle, quatre barres, came, engrenages, train épicycloïdal…) |
+| Prise en main | Tutoriel animé (`F1`), fiches de cours et boutons « ? » (`Maj+F1`) |
 | Langue | Français par défaut, anglais fourni, fichiers `locales/*.json` |
-| Distribution Windows | Dossier `CRASKINE.exe` + `runtime/` + `locales/` + `resources/` par PyInstaller |
+| Distribution Windows | Dossier `CRASKINE.exe` + bibliothèques + `locales/` + `resources/`, fabriqué par PyInstaller |
 
 ## Télécharger CRASKINE pour Windows
 
@@ -52,7 +66,7 @@ Dans VS Code : *Fichier → Ouvrir le dossier*, choisir l'interpréteur `.venv`,
 dans `.vscode/`.
 
 ```text
-python main.py projet.craskine      ouvre un projet
+python main.py projet.craskine   ouvre un projet (.craskine, .sikax, .solve)
 python main.py --theme clair     démarre en thème clair
 python main.py --langue en       démarre en anglais
 python main.py --autotest        vérifie l'installation sans ouvrir de fenêtre
@@ -60,64 +74,77 @@ python main.py --autotest        vérifie l'installation sans ouvrir de fenêtre
 
 ## 2. Prise en main
 
-Au premier lancement, CRASKINE demande : *Es-tu nouveau sur CRASKINE ?* Répondre oui lance le
-**tutoriel** : la fenêtre s'assombrit, l'outil présenté est mis en lumière, et un panneau
-montre une courte animation, deux ou trois consignes et les boutons *Suivant* et
-*Compris*. On le relance à tout moment par *Aide → Tutoriel* (`F1`).
+![Page d'accueil de CRASKINE](docs/images/craskine_accueil.png)
 
-Le plus simple est ensuite de partir d'un exemple : *Fichier → Exemples → Bielle-manivelle*,
-puis `F5` pour lancer l'étude.
+CRASKINE démarre sur son animation, puis sur la **page d'accueil** : nouveau projet,
+ouverture, import d'un schéma, projets récents et exemples. *Es-tu nouveau sur CRASKINE ?*
+lance le **tutoriel** : la fenêtre s'assombrit, l'outil présenté est mis en lumière, et un
+panneau montre une courte animation et deux ou trois consignes. On revient à l'accueil par
+*Aide → Accueil* (`Ctrl+Maj+H`), au tutoriel par `F1`.
+
+Le plus simple est de partir d'un exemple, *Bielle-manivelle* par exemple, puis `F5` pour
+lancer l'étude.
 
 Pour construire un mécanisme soi-même :
 
 1. **Dessiner les solides.** Outil *Solide* (`B`) : un clic par point, `Entrée` ou
-   double-clic pour terminer. Les points du bâti se posent avec l'outil *Point* (`P`)
-   sans rien sélectionner. Avec *Pivots automatiques* (activé par défaut), un solide qui
-   part d'un point existant y est articulé d'office.
+   double-clic pour terminer. *Rectangle* (`Maj+R`, deux coins), *Polygone régulier*
+   (`Maj+P`, centre puis sommet ; touches `3` à `9` pour le nombre de côtés) et *Arc*
+   (`Maj+A`, centre, début, fin) créent des solides à contour. Les points du bâti se posent
+   avec l'outil *Point* (`P`) sans rien sélectionner. Avec *Pivots automatiques* (activé par
+   défaut), un solide qui part d'un point existant y est articulé d'office.
 2. **Poser les liaisons.** Outils *Pivot*, *Glissière*, *Encastrement*, *Ponctuelle*
    (`1` à `4`) : cliquer sur un point. La liaison relie les deux solides présents à cet
    endroit, ou le solide et le bâti. Pour une glissière ou une ponctuelle, glisser la
-   souris oriente l'axe.
+   souris oriente l'axe. Plus rapide : cliquer **n'importe où sur un premier solide, puis
+   sur un second** ; les points manquants sont créés sur les deux solides.
 3. **Valider.** Le panneau *Validation* donne en continu `m` et `h`, le détail du calcul
    (`Ic`, `Ec`, rang) et le graphe des liaisons. La colonne *Modèle spatial* permet de
-   choisir comment chaque liaison est réalisée dans l'espace (pivot, pivot glissant,
-   rotule…) et de voir l'hyperstatisme réel évoluer.
+   choisir comment chaque liaison est réalisée dans l'espace et de voir l'hyperstatisme
+   réel évoluer. L'onglet **Assistant** (`Ctrl+Maj+A`) explique ce qui ne va pas et propose
+   des corrections déjà vérifiées : *Appliquer* les montre aussitôt, *Garder* ou *Annuler*
+   tranche.
 
-   ![Validation d'une bielle-manivelle, thème clair](docs/images/craskine_clair.png)
+   ![Validation d'un quatre barres, thème clair](docs/images/craskine_clair.png)
 
-   Plus rapide : cliquer **n'importe où sur un premier solide, puis sur un second**. La
-   liaison est posée au premier clic et les points manquants sont créés sur les deux
-   solides.
 4. **Cercles, cames, engrenages.** Outil *Cercle* (`D`) : clic au centre, glisser jusqu'au
    rayon. Posé sur un point d'un solide, le cercle s'ajoute à ce solide (came
    excentrique). Outil *Came* (`K`) : cliquer le cercle de la came, puis la pointe du
-   poussoir. Outil *Engrenage* (`E`) : cliquer deux roues articulées par des pivots (ou
-   une roue et une crémaillère) ; nombres de dents, module, angle de pression et
-   rendement se règlent dans les propriétés, qui affichent diamètres, entraxe et rapport.
+   poussoir. Outil *Engrenage* (`E`) : cliquer deux roues articulées par des pivots (ou une
+   roue et une crémaillère) ; nombres de dents, module, angle de pression et rendement se
+   règlent dans les propriétés.
 5. **Charger et motoriser.** Outils *Force* (`F`), *Couple* (`C`), *Ressort* (`R`),
    *Moteur* (`O`). Masse et inertie se règlent dans les propriétés de chaque solide ; le
    bouton *Calculer G et l'inertie* les déduit d'une masse répartie sur les barres.
-6. **Étudier.** Onglet *Étude* : choisir statique, cinématique ou dynamique (et, pour la
-   dynamique, l'intégrateur), puis *Lancer l'étude* (`F5`). L'animation démarre ; l'onglet
-   *Courbes* montre d'emblée position, vitesse, accélération, efforts et couples, l'onglet
-   *Efforts* le tableau des liaisons. Un clic sur une liaison affiche son torseur dans les
-   propriétés. *Fichier → Exporter les résultats (Excel)* (`Ctrl+E`) écrit un classeur
-   `.xlsx` avec les valeurs et des graphiques Excel.
+6. **Étudier.** Onglet *Étude* : statique, cinématique ou dynamique, puis *Lancer l'étude*
+   (`F5`). L'animation démarre. L'onglet **Courbes** se lit par type d'étude : choisir un
+   objet (point, solide, liaison, moteur), une grandeur et l'axe horizontal, puis *Ajouter
+   la courbe* ; chaque courbe se montre, se cache ou change de couleur. Un bouton de type
+   d'étude sans résultat propose de lancer ce calcul. L'onglet *Efforts* donne les torseurs
+   des liaisons à l'instant affiché.
+7. **Suivre des points, coter.** Outil *Tracer* (`T`) : cliquer un point d'un solide, sa
+   trajectoire se dessine pendant l'animation (onglet *Trajectoires*). Outil *Cotation*
+   (`Maj+D`) : deux clics ; posée sur des points de solides, la cote les suit et donne sa
+   course sur les résultats.
+8. **Voir en 3D.** *Transformer en 3D* (`Ctrl+3`) : chaque solide devient une barre, une
+   plaque, un disque ou un bloc ; épaisseurs, largeurs, couches et diamètres d'axes sont
+   proposés et restent translucides tant qu'ils ne sont pas confirmés. Le mouvement affiché
+   est celui calculé en 2D ; il n'y a pas de dynamique 3D.
 
-Les boutons **« ? »** des panneaux donnent une définition en deux lignes (cinématique,
-statique, dynamique, moment, couple moteur, torseur, centre de gravité, inertie,
-excentricité, degrés de liberté, isostatisme, engrenages…) ; un clic ouvre la fiche de
-cours correspondante dans l'onglet *Cours* (`Maj+F1`).
+   ![Vue 3D d'une bielle-manivelle](docs/images/craskine_3d.png)
 
-**Partir d'une photo.** *Fichier → Importer une photo de schéma* (`Ctrl+Maj+I`) : la
-photo (JPG ou PNG) s'affiche en transparence sous la grille. Cliquer deux points dont on
-connaît la distance, puis la saisir en mm : l'échelle est réglée. *Modèle → Photo de
-fond → Détecter les formes* propose ensuite de créer les barres, les disques et les pivots
-reconnus, à corriger à la main. La photo est enregistrée dans le projet.
+9. **Rendre compte.** *Fichier → Rapport d'analyse (PDF)* (`Ctrl+Maj+R`), *Exporter les
+   résultats (Excel)* (`Ctrl+E`), *Exporter le schéma en image*.
 
-Pour changer la **configuration initiale** : outil *Manipuler* (`M`) et glisser un solide,
-ou saisir l'angle d'une pivot dans ses propriétés, ou encore *Étude → Prendre la position
-affichée comme configuration initiale* pendant une animation.
+**Partir d'un schéma existant.** *Fichier → Importer une photo de schéma* (`Ctrl+Maj+I`) :
+une photo (JPG, PNG…) ou la première page d'un **PDF** s'affiche en transparence sous la
+grille. Cliquer deux points dont on connaît la distance, puis la saisir en mm : l'échelle
+est réglée. *Modèle → Photo de fond → Détecter les formes* propose ensuite les barres, les
+disques et les pivots reconnus, à corriger à la main. L'image est enregistrée dans le
+projet.
+
+Les boutons **« ? »** des panneaux donnent une définition en deux lignes ; un clic ouvre la
+fiche de cours correspondante dans l'onglet *Cours* (`Maj+F1`).
 
 ### Raccourcis
 
@@ -127,12 +154,16 @@ affichée comme configuration initiale* pendant une animation.
 | `M` | Manipuler le mécanisme | `Espace` | Lire / mettre en pause |
 | `B` | Solide (barre) | `A` | Ajuster la vue |
 | `P` | Point | `G` | Grille |
-| `D` | Cercle (disque, came) | `Ctrl+E` | Exporter vers Excel |
-| `1` `2` `3` `4` | Pivot, glissière, encastrement, ponctuelle | `Ctrl+T` | Thème sombre |
-| `E` `K` | Engrenage, came | `F1` | Tutoriel |
-| `F` `C` `R` `O` | Force, couple, ressort, moteur | `Maj+F1` | Fiches de cours |
+| `D` | Cercle (disque, came) | `Maj+R` `Maj+P` `Maj+A` | Rectangle, polygone, arc |
+| `1` `2` `3` `4` | Pivot, glissière, encastrement, ponctuelle | `Maj+D` | Cotation de contrôle |
+| `E` `K` | Engrenage, came | `T` | Tracer une trajectoire |
+| `F` `C` `R` `O` | Force, couple, ressort, moteur | `Ctrl+3` | Transformer en 3D |
+| `Ctrl+Maj+A` | Assistant de correction | `Ctrl+Maj+R` | Rapport PDF |
+| `Ctrl+E` | Exporter vers Excel | `Ctrl+Maj+I` | Importer une photo ou un PDF |
+| `Ctrl+T` | Thème sombre / clair | `Ctrl+Maj+H` | Page d'accueil |
+| `F1` | Tutoriel | `Maj+F1` | Fiches de cours |
 | `Échap` | Abandonner, revenir à la sélection | `Ctrl+Z` / `Ctrl+Y` | Annuler / rétablir |
-| `Suppr` | Supprimer | `Ctrl+Maj+I` | Importer une photo |
+| `Suppr` | Supprimer | | |
 
 Molette : zoom. Clic droit maintenu ou bouton du milieu : déplacer la vue.
 
@@ -140,68 +171,80 @@ Molette : zoom. Clic droit maintenu ou bouton du milieu : déplacer la vue.
 
 ```text
 craskine/                          dossier à ouvrir dans VS Code
-├── main.py                     point d'entrée
-├── requirements.txt            dépendances d'exécution
-├── requirements-dev.txt        + tests et PyInstaller
+├── main.py                        point d'entrée
+├── requirements.txt               dépendances d'exécution
+├── requirements-dev.txt           + tests et PyInstaller
 ├── pyproject.toml
 │
 ├── craskine/                      le paquet Python
-│   ├── application.py          démarrage : Qt, langue, thème, fenêtre
-│   ├── chemins.py              où trouver locales/ et resources/ (source ou .exe)
-│   ├── journal.py              journal technique, capture des erreurs imprévues
-│   ├── geometrie/              vecteurs, pose d'un solide
-│   ├── physique/               torseur.py, unites.py
-│   ├── util/                   expression.py (formules du temps, sans eval)
-│   ├── modele/                 LE MODÈLE MÉCANIQUE
-│   │   ├── solide.py           Solide, Point, Cercle, Inertie
-│   │   ├── liaisons.py         Liaison + Pivot, Glissiere, Encastrement, Ponctuelle, Engrenage, Came
-│   │   ├── contacts.py         géométrie des engrenages et des cames
-│   │   ├── fond.py             photo de fond et son étalonnage
+│   ├── application.py             démarrage : Qt, langue, thème, écran animé, fenêtre
+│   ├── chemins.py                 où trouver locales/ et resources/ (source ou .exe)
+│   ├── journal.py                 journal technique, capture des erreurs imprévues
+│   ├── geometrie/                 vecteurs, pose d'un solide, maillage3d.py (volumes)
+│   ├── physique/                  torseur.py, unites.py
+│   ├── util/                      expression.py (formules du temps, sans eval)
+│   ├── modele/                    LE MODÈLE MÉCANIQUE
+│   │   ├── solide.py              Solide, Point, Cercle, Inertie
+│   │   ├── liaisons.py            Liaison + Pivot, Glissiere, Encastrement, Ponctuelle, Engrenage, Came
+│   │   ├── contacts.py            géométrie des engrenages et des cames
+│   │   ├── fond.py                photo de fond et son étalonnage
 │   │   ├── catalogue_spatial.py   liaisons normalisées 3D
-│   │   ├── actions.py          Force, Couple, Ressort
-│   │   ├── moteur.py, lois.py  moteurs et lois de mouvement
-│   │   ├── etude.py            réglages de l'étude
-│   │   ├── mecanisme.py        Mecanisme : le conteneur
-│   │   └── bibliotheque.py     mécanismes de référence
-│   ├── calcul/                 LE MOTEUR DE CALCUL
-│   │   ├── contraintes.py      équations de liaison
-│   │   ├── systeme.py          mise en équations
-│   │   ├── topologie.py        mobilité, hyperstatisme, graphe
-│   │   ├── assemblage.py       résolution en position
-│   │   ├── cinematique.py      étude cinématique + efforts, points morts
-│   │   ├── statique.py         PFS, position d'équilibre
-│   │   ├── dynamique.py        PFD, intégration (SciPy solve_ivp)
-│   │   └── resultats.py        grandeurs calculées
-│   ├── fichiers/               LES FICHIERS .craskine
-│   │   ├── lecture.py          lecteur robuste
-│   │   ├── ecriture.py         écriture atomique
-│   │   ├── diagnostics.py      rapport d'anomalies
-│   │   ├── migrations.py       anciens formats
-│   │   └── excel.py            export des résultats en .xlsx
-│   ├── vision/                 detection.py : traits et cercles d'une photo (OpenCV)
-│   ├── i18n/                   traducteur.py
-│   └── ui/                     L'INTERFACE
+│   │   ├── actions.py             Force, Couple, Ressort
+│   │   ├── moteur.py, lois.py     moteurs et lois de mouvement
+│   │   ├── etude.py               réglages de l'étude
+│   │   ├── traces.py              points suivis (trajectoires)
+│   │   ├── cotations.py           cotations de contrôle
+│   │   ├── geometrie3d.py         dimensions de la représentation 3D
+│   │   ├── scene3d.py             la scène 3D : pièces, axes, socles, rails
+│   │   ├── mecanisme.py           Mecanisme : le conteneur
+│   │   └── bibliotheque.py        mécanismes de référence
+│   ├── calcul/                    LE MOTEUR DE CALCUL
+│   │   ├── contraintes.py         équations de liaison
+│   │   ├── systeme.py             mise en équations
+│   │   ├── topologie.py           mobilité, hyperstatisme, graphe
+│   │   ├── assemblage.py          résolution en position
+│   │   ├── cinematique.py         étude cinématique + efforts, points morts
+│   │   ├── statique.py            PFS, position d'équilibre
+│   │   ├── dynamique.py           PFD, intégration (SciPy solve_ivp)
+│   │   ├── traces.py              cinématique exacte des points suivis
+│   │   ├── assistant.py           constats et corrections vérifiées
+│   │   └── resultats.py           grandeurs calculées
+│   ├── fichiers/                  LES FICHIERS .craskine
+│   │   ├── lecture.py             lecteur robuste
+│   │   ├── ecriture.py            écriture atomique
+│   │   ├── diagnostics.py         rapport d'anomalies
+│   │   ├── migrations.py          anciens formats
+│   │   ├── import_web.py          projets de CRASKINE 1.1
+│   │   ├── pdf.py                 schéma fourni en PDF
+│   │   └── excel.py               export des résultats en .xlsx
+│   ├── vision/                    detection.py : traits et cercles d'une photo (OpenCV)
+│   ├── i18n/                      traducteur.py
+│   └── ui/                        L'INTERFACE
 │       ├── fenetre_principale.py
-│       ├── document.py         modèle ouvert, sélection, annuler/rétablir
-│       ├── aide.py             boutons « ? » vers les fiches de cours
-│       ├── theme/              gestionnaire des thèmes clair et sombre
-│       ├── schema/             vue.py, rendu.py, outils.py
-│       ├── panneaux/           arbre, propriétés, étude, validation, courbes, cours…
-│       ├── tutoriel/           accueil, superposition, étapes, animations
-│       ├── dialogues/          à propos, compte rendu de lecture, détection
-│       └── widgets/            champs de saisie avec unités
+│       ├── document.py            modèle ouvert, sélection, annuler/rétablir, résultats
+│       ├── marque.py              identité : nom, devise, logo, polices
+│       ├── rapport.py             rapport d'analyse PDF
+│       ├── aide.py                boutons « ? » vers les fiches de cours
+│       ├── accueil/               écran de démarrage animé, page d'accueil, bandeau
+│       ├── theme/                 gestionnaire des thèmes clair et sombre
+│       ├── schema/                vue.py, rendu.py, outils.py
+│       ├── vue3d/                 vue.py (rendu 3D), page.py (dimensions)
+│       ├── panneaux/              arbre, propriétés, étude, validation, assistant, courbes, trajectoires…
+│       ├── tutoriel/              superposition, étapes, animations
+│       ├── dialogues/             à propos, compte rendu de lecture, détection
+│       └── widgets/               champs de saisie avec unités
 │
-├── locales/                    fr.json (référence), en.json
+├── locales/                       fr.json (référence), en.json
 ├── resources/
-│   ├── icons/                  craskine.ico, craskine.png, craskine.svg
-│   ├── themes/                 style.qss, clair.json, sombre.json
-│   ├── exemples/               treize projets .craskine (dont came, engrenages, épicycloïdal)
-│   ├── cours/                  fiches de cours, fr/ et en/
-│   └── tutoriel/               animations GIF facultatives du tutoriel
-├── tests/                      environ 700 tests
-├── packaging/                  craskine.spec, build_windows.ps1, craskine.iss
-├── outils/                     génération de l'icône et des exemples
-└── docs/                       architecture, théorie, format, distribution
+│   ├── icons/                     craskine_logo.png (logo officiel), craskine.ico, craskine.png
+│   ├── themes/                    style.qss, clair.json, sombre.json
+│   ├── exemples/                  quatorze projets .craskine (dont came, engrenages, épicycloïdal)
+│   ├── cours/                     fiches de cours, fr/ et en/
+│   └── tutoriel/                  animations GIF facultatives du tutoriel
+├── tests/                         plus de 750 tests
+├── packaging/                     craskine.spec, build_windows.ps1, craskine.iss
+├── outils/                        génération de l'icône, des exemples et des captures
+└── docs/                          architecture, théorie, format, distribution
 ```
 
 Les couches `modele`, `calcul` et `fichiers` n'importent jamais Qt. On peut donc s'en
@@ -240,9 +283,11 @@ python -m pytest
 ```
 
 La suite compare le moteur de calcul à des solutions connues (bielle-manivelle
-analytique, périodes de pendule, échelle qui glisse, réactions de poutres), vérifie le
-PFS et le PFD solide par solide, soumet le lecteur de fichiers à des milliers de documents
-altérés, et pilote l'interface sans écran, y compris par des suites d'actions aléatoires.
+analytique, périodes de pendule, échelle qui glisse, réactions de poutres, course d'un
+piston), vérifie le PFS et le PFD solide par solide, soumet le lecteur de fichiers à des
+milliers de documents altérés, ouvre de vrais projets de CRASKINE 1.1, et pilote
+l'interface sans écran (outils, courbes, vue 3D, assistant, rapport PDF), y compris par
+des suites d'actions aléatoires.
 
 ## 6. Distribution Windows
 
@@ -251,29 +296,32 @@ packaging\build_windows.bat
 ```
 
 fabrique `dist\CRASKINE\` (l'exécutable, ses bibliothèques, `locales\` et `resources\`), la
-contrôle, puis en fait une archive. Le détail est dans
+contrôle, puis en fait une archive. Chaque version publiée sur GitHub est fabriquée et
+testée par l'intégration continue sur Windows. Le détail est dans
 [docs/DISTRIBUTION_WINDOWS.md](docs/DISTRIBUTION_WINDOWS.md).
 
 ## 7. Limites de cette version
 
-- Mécanismes **plans** uniquement. L'architecture prépare la 3D (voir
-  [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)) mais le solveur spatial reste à écrire.
-- Les liaisons sont **parfaites et bilatérales** : pas de frottement sec, pas de jeu, et
-  une ponctuelle ou un contact de came retient dans les deux sens (un changement de
-  signe de l'effort normal est signalé comme un décollement). Seuls les engrenages
-  peuvent avoir un rendement.
-- Les cames sont **circulaires** (disque excentrique) ; pas de profil de came quelconque,
-  pas de courroies ni de chaînes. Les engrenages sont droits, à denture droite.
+- Mécanismes **plans**. La vue 3D est une **représentation** du mouvement calculé en 2D :
+  pas de solveur ni de dynamique spatiale.
+- Les dimensions 3D proposées (épaisseurs, largeurs, diamètres) sont des valeurs
+  courantes de bureau d'études, signalées *à confirmer* tant que l'utilisateur ne les a
+  pas validées ; CRASKINE n'invente pas de géométrie absente du schéma.
+- Les liaisons sont **parfaites et bilatérales** : pas de frottement sec, pas de jeu ; une
+  ponctuelle ou un contact de came retient dans les deux sens (un changement de signe de
+  l'effort normal est signalé comme un décollement). Seuls les engrenages peuvent avoir
+  un rendement.
+- Les cames sont **circulaires** (disque excentrique) ; pas de profil quelconque, pas de
+  courroies ni de chaînes. Les engrenages sont droits, à denture droite.
 - La détection des formes sur une photo est une **aide** : elle reconnaît bien un schéma
-  net (traits, cercles d'articulation), moins bien un croquis à main levée ; le résultat
-  se corrige à la main.
+  net, moins bien un croquis à main levée ; le résultat se corrige à la main.
 - Un mécanisme **hyperstatique** est calculé, mais la répartition des efforts entre
   liaisons surabondantes n'est pas unique sans modèle de déformation : CRASKINE donne la
   solution de norme minimale et le dit.
 
 ## 8. Documentation
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) : organisation du code, lien avec OpenMeca, comment l'étendre.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) : organisation du code, la fusion de CRASKINE 1.1 et de Sikax, comment l'étendre.
 - [docs/THEORIE.md](docs/THEORIE.md) : équations utilisées par le moteur de calcul.
 - [docs/FORMAT_FICHIER.md](docs/FORMAT_FICHIER.md) : format `.craskine` et règles du lecteur.
 - [docs/DISTRIBUTION_WINDOWS.md](docs/DISTRIBUTION_WINDOWS.md) : fabrication de l'application Windows.

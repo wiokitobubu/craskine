@@ -506,7 +506,13 @@ class Rapport:
             p = QPainter(image)
             p.setRenderHint(QPainter.Antialiasing)
             p.scale(1800 / 900, 1100 / 550)
-            page.vue.dessiner(p, 900, 550)
+            camera = page.vue.camera
+            cible, distance = camera.cible.copy(), camera.distance
+            page.vue.ajuster(900, 550)  # cadrage au format de l'image, puis la vue de l'écran est rendue telle quelle
+            try:
+                page.vue.dessiner(p, 900, 550)
+            finally:
+                camera.cible, camera.distance = cible, distance
             p.end()
         lignes = []
         for sid, piece in modele.pieces.items():

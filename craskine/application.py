@@ -116,7 +116,7 @@ def autotest(rapport: Optional[str] = None) -> int:
 
     verifier((dossier_cours() / LANGUE_PAR_DEFAUT).is_dir() and len(list((dossier_cours() / LANGUE_PAR_DEFAUT).glob("*.html"))) >= 12, f"fiches de cours dans {dossier_cours()}")
 
-    for module in ("scipy.integrate", "openpyxl", "cv2"):
+    for module in ("scipy.integrate", "openpyxl", "cv2", "pypdfium2"):
         try:
             importlib.import_module(module)
             verifier(True, f"module {module}")
@@ -188,6 +188,35 @@ def autotest(rapport: Optional[str] = None) -> int:
         image = fenetre.vue.image(1.0)
         verifier(ouvert and fenetre.doc.resultats is not None, "interface : exemple ouvert et calculé dans la fenêtre")
         verifier(not image.isNull() and image.width() > 0, f"interface : schéma dessiné ({image.width()} × {image.height()} px)")
+        # les ajouts de la fusion : schéma importé d'un PDF, représentation 3D, rapport PDF
+        import tempfile
+
+        from PySide6.QtCore import QMarginsF, QPointF
+        from PySide6.QtGui import QPageLayout, QPageSize, QPainter, QPdfWriter, QPen
+
+        with tempfile.TemporaryDirectory() as dossier_temporaire:
+            schema = os.path.join(dossier_temporaire, "schema.pdf")
+            ecrivain = QPdfWriter(schema)
+            ecrivain.setPageLayout(QPageLayout(QPageSize(QPageSize.A4), QPageLayout.Landscape, QMarginsF(0, 0, 0, 0)))
+            peintre = QPainter(ecrivain)
+            peintre.setPen(QPen(Qt.black, 40))
+            peintre.drawLine(QPointF(0, 0), QPointF(ecrivain.width(), ecrivain.height()))
+            peintre.end()
+            fond = fenetre.importer_photo(schema) and fenetre.doc.mecanisme.fond
+            verifier(bool(fond) and fond.largeur_px > 0, f"import d'un schéma en PDF ({fond.largeur_px if fond else 0} px de large)")
+            fenetre.vue.choisir_outil("selection")
+            fenetre.transformer_en_3d()
+            application.processEvents()
+            verifier(fenetre.doc.mecanisme.modele3d is not None and fenetre.page3d.vue.boite() is not None, "représentation 3D construite")
+            rapport_pdf = os.path.join(dossier_temporaire, "rapport.pdf")
+            ecrit = fenetre.exporter_rapport(rapport_pdf)
+            import pypdfium2
+
+            document = pypdfium2.PdfDocument(rapport_pdf) if ecrit else None
+            pages = len(document) if document is not None else 0
+            if document is not None:
+                document.close()
+            verifier(pages >= 2, f"rapport PDF ({pages} pages)")
         verifier(not traducteur.cles_manquantes, "interface : tous les textes sont traduits")
         fenetre.doc.modifie = False
         fenetre.close()
