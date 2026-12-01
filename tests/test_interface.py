@@ -1106,6 +1106,27 @@ def test_photo_enregistree_avec_le_projet(fenetre, tmp_path):
     assert relu.fond is not None and relu.fond.donnees == doc.mecanisme.fond.donnees
 
 
+def test_importer_un_schema_en_pdf(fenetre, tmp_path):
+    """Un schéma scanné en PDF : la première page est rendue hors ligne, puis s'étalonne comme une photo."""
+    from PySide6.QtCore import QMarginsF, QRectF
+    from PySide6.QtGui import QPageLayout, QPageSize, QPainter, QPdfWriter
+
+    image = _png_schema(None)
+    chemin = tmp_path / "schema.pdf"
+    ecrivain = QPdfWriter(str(chemin))
+    ecrivain.setPageLayout(QPageLayout(QPageSize(QPageSize.A4), QPageLayout.Landscape, QMarginsF(0, 0, 0, 0)))
+    p = QPainter(ecrivain)
+    p.drawImage(QRectF(0, 0, ecrivain.width(), ecrivain.height()), image)
+    p.end()
+    assert fenetre.importer_photo(str(chemin))
+    fond = fenetre.doc.mecanisme.fond
+    assert fond.format == "png" and fond.largeur_px == 2000 and fond.nom == "schema.pdf"
+    assert fenetre.vue.outil.nom == "etalonnage"
+    faux = tmp_path / "faux.pdf"
+    faux.write_bytes(b"%PDF-1.4 tronque")
+    assert not fenetre.importer_photo(str(faux))
+
+
 def test_importer_une_image_illisible(fenetre, tmp_path):
     chemin = tmp_path / "faux.png"
     chemin.write_bytes(b"pas une image")

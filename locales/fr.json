@@ -931,10 +931,11 @@
     },
     "modele_ouvert": "Nouveau projet à partir du modèle « {nom} ».",
     "filtre_excel": "Classeur Excel (*.xlsx)",
-    "filtre_photo": "Images",
+    "filtre_photo": "Images et PDF",
     "excel_exporte": "Résultats exportés dans « {nom} » : {lignes} instants, {colonnes} grandeurs, avec graphiques.",
     "photo_illisible": "Impossible de lire l'image « {nom} ».",
-    "photo_importee": "Photo « {nom} » importée. Étalonnez l'échelle : cliquez deux points d'une longueur connue."
+    "photo_importee": "Photo « {nom} » importée. Étalonnez l'échelle : cliquez deux points d'une longueur connue.",
+    "pdf_indisponible": "La lecture des PDF demande le module « pypdfium2 », absent de cette installation."
   },
 
   "diagnostics": {

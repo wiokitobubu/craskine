@@ -240,3 +240,44 @@ def test_assistant_plage_du_moteur():
     assert constat.code == "plage_moteur" and (constat.parametres["bas"], constat.parametres["haut"]) == ("-200", "80")
     constat.corrections[0].appliquer(m)
     assert lancer_etude(m).complet  # l'étude limitée à la plage atteignable va jusqu'au bout
+
+
+# ------------------------------------------------------------- import d'un PDF
+
+@pytest.fixture(scope="module")
+def application():
+    from craskine.application import creer_application
+
+    return creer_application([])
+
+
+def _pdf_de_test(chemin):
+    """Un PDF d'une page A4 paysage : fond blanc, un trait noir épais en diagonale."""
+    from PySide6.QtCore import QMarginsF, QPointF
+    from PySide6.QtGui import QColor, QPageLayout, QPageSize, QPainter, QPdfWriter, QPen
+
+    ecrivain = QPdfWriter(str(chemin))
+    ecrivain.setPageLayout(QPageLayout(QPageSize(QPageSize.A4), QPageLayout.Landscape, QMarginsF(0, 0, 0, 0)))
+    ecrivain.setResolution(72)
+    p = QPainter(ecrivain)
+    p.setPen(QPen(QColor(0, 0, 0), 12))
+    p.drawLine(QPointF(0, 0), QPointF(842, 595))
+    p.end()
+
+
+def test_pdf_rendu_en_image(tmp_path, application):
+    from craskine.fichiers.pdf import nombre_de_pages, rendre_page
+
+    chemin = tmp_path / "schema.pdf"
+    _pdf_de_test(chemin)
+    assert nombre_de_pages(str(chemin)) == 1
+    image = rendre_page(str(chemin), cote=1000)
+    assert image.shape[1] == 1000 and image.shape[0] in (706, 707)  # A4 paysage
+    assert image[5, 990].min() > 240  # coin haut-droit : blanc
+    assert image[image.shape[0] // 2, 500].max() < 60  # milieu de la diagonale : noir
+    with pytest.raises(ValueError):
+        rendre_page(str(chemin), page=3)
+    faux = tmp_path / "faux.pdf"
+    faux.write_bytes(b"pas un pdf")
+    with pytest.raises(ValueError):
+        rendre_page(str(faux))

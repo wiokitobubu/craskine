@@ -74,7 +74,7 @@ from .tutoriel import SuperpositionTutoriel
 RECENTS_MAX = 8
 COTE_MAX_PHOTO = 4000
 """Une photo plus grande est réduite à l'import : le projet reste léger, la précision suffit."""
-FORMATS_PHOTO = "*.png *.jpg *.jpeg *.bmp *.gif *.webp"
+FORMATS_PHOTO = "*.png *.jpg *.jpeg *.bmp *.gif *.webp *.pdf"
 
 # nom de l'outil → (pictogramme, raccourci clavier)
 OUTILS = {
@@ -905,16 +905,21 @@ class FenetrePrincipale(QMainWindow):
             chemin, _ = QFileDialog.getOpenFileName(self, tr("fichier.dialogue.photo"), depart, f"{tr('fichier.filtre_photo')} ({FORMATS_PHOTO})")
             if not chemin:
                 return False
-        image = QImage(chemin)
-        if image.isNull():
-            self.noter("erreur", tr("fichier.photo_illisible", nom=os.path.basename(chemin)))
-            return False
-        try:
-            with open(chemin, "rb") as fichier:
-                donnees = fichier.read()
-        except OSError as erreur:
-            self.noter("erreur", tr("fichier.photo_illisible", nom=os.path.basename(chemin)) + f" ({erreur.strerror})")
-            return False
+        if chemin.lower().endswith(".pdf"):
+            image, donnees = self._rendre_pdf(chemin)
+            if image is None:
+                return False
+        else:
+            image = QImage(chemin)
+            if image.isNull():
+                self.noter("erreur", tr("fichier.photo_illisible", nom=os.path.basename(chemin)))
+                return False
+            try:
+                with open(chemin, "rb") as fichier:
+                    donnees = fichier.read()
+            except OSError as erreur:
+                self.noter("erreur", tr("fichier.photo_illisible", nom=os.path.basename(chemin)) + f" ({erreur.strerror})")
+                return False
         nature = format_image(donnees)
         if nature is None or max(image.width(), image.height()) > COTE_MAX_PHOTO:
             # format exotique ou image démesurée : réencodée en JPEG, d'une taille raisonnable
@@ -936,6 +941,27 @@ class FenetrePrincipale(QMainWindow):
         self.vue.choisir_outil("etalonnage")
         self.noter("info", tr("fichier.photo_importee", nom=fond.nom))
         return True
+
+    def _rendre_pdf(self, chemin: str):
+        """Première page d'un PDF rendue en image (PDFium, hors ligne) : (QImage, octets PNG) ou (None, b"")."""
+        from ..fichiers.pdf import rendre_page
+
+        nom = os.path.basename(chemin)
+        try:
+            pixels = rendre_page(chemin)
+        except ImportError:
+            self.noter("erreur", tr("fichier.pdf_indisponible"))
+            return None, b""
+        except (ValueError, OSError) as erreur:
+            self.noter("erreur", tr("fichier.photo_illisible", nom=nom) + f" ({erreur})")
+            return None, b""
+        hauteur, largeur = pixels.shape[:2]
+        image = QImage(pixels.data, largeur, hauteur, 3 * largeur, QImage.Format_RGB888).copy()
+        octets = QByteArray()
+        tampon = QBuffer(octets)
+        tampon.open(QIODevice.WriteOnly)
+        image.save(tampon, "PNG")
+        return image, bytes(octets)
 
     def detecter_formes(self) -> None:
         """Détection automatique des traits et des cercles de la photo de fond."""

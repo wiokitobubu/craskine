@@ -931,10 +931,11 @@
     },
     "modele_ouvert": "New project from the “{nom}” template.",
     "filtre_excel": "Excel workbook (*.xlsx)",
-    "filtre_photo": "Images",
+    "filtre_photo": "Images and PDF",
     "excel_exporte": "Results exported to “{nom}”: {lignes} time steps, {colonnes} quantities, with charts.",
     "photo_illisible": "Cannot read the image “{nom}”.",
-    "photo_importee": "Photo “{nom}” imported. Calibrate the scale: click two points of a known length."
+    "photo_importee": "Photo “{nom}” imported. Calibrate the scale: click two points of a known length.",
+    "pdf_indisponible": "Reading PDFs needs the “pypdfium2” module, which is missing from this installation."
   },
 
   "diagnostics": {
