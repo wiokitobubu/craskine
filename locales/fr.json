@@ -129,7 +129,8 @@
     "outil_photo": "Déplacer la photo",
     "tutoriel": "&Tutoriel",
     "cours": "&Fiches de cours",
-    "accueil": "&Accueil"
+    "accueil": "&Accueil",
+    "transformer_3d": "Transformer en &3D"
   },
 
   "aide_action": {
@@ -165,7 +166,8 @@
     "outil_photo": "Faites glisser la photo de fond pour l'aligner sur la grille",
     "tutoriel": "Visite guidée animée des outils de CRASKINE",
     "cours": "Fiches de cours : cinématique, statique, dynamique, torseurs, engrenages…",
-    "accueil": "Page d'accueil : nouveau projet, projets récents, exemples, aide"
+    "accueil": "Page d'accueil : nouveau projet, projets récents, exemples, aide",
+    "transformer_3d": "Passe du schéma cinématique 2D à une représentation 3D du mécanisme : les dimensions absentes du schéma vous sont demandées"
   },
 
   "contexte": {
@@ -911,7 +913,9 @@
       "contact_lineaire_en_glissiere": "contact linéaire converti en glissière (modèle spatial : appui plan), équivalente dans le plan.",
       "action_ignoree": "force sur un solide inconnu ou sur le bâti, ignorée.",
       "mode_statique_web": "projet en mode statique : l'inertie est désactivée (calcul quasi statique).",
-      "aucun_solide_web": "le projet ne contient aucun solide."
+      "aucun_solide_web": "le projet ne contient aucun solide.",
+      "modele_3d_ignore": "la section de la représentation 3D est illisible : elle est ignorée, le reste du projet est ouvert.",
+      "modele_3d_element_ignore": "dimensions 3D invalides ou d'un élément inconnu : ignorées (elles seront proposées à nouveau)."
     },
     "modele_ouvert": "Nouveau projet à partir du modèle « {nom} ».",
     "filtre_excel": "Classeur Excel (*.xlsx)",
@@ -1252,5 +1256,50 @@
     "train_epicycloidal": "Formule de Willis, couronne fixe",
     "pignon_cremaillere": "Rotation transformée en translation",
     "bielle_manivelle_guidee": "Extrémité de bielle guidée par un rail (contact ponctuel)"
+  },
+
+  "vue3d": {
+    "onglet_2d": "Schéma 2D",
+    "titre_onglet": "Vue 3D",
+    "mention": "Représentation 3D · mouvement plan calculé en 2D · pas de simulation dynamique 3D",
+    "a_confirmer": "{nombre} dimension(s) proposée(s), à confirmer : pièces translucides",
+    "invitation": "Un schéma cinématique plan ne contient pas l'épaisseur des pièces, leur largeur ni le diamètre des axes. « Transformer en 3D » propose des valeurs proportionnées au mécanisme, à confirmer ou à corriger, puis montre le mécanisme en volume. Le mouvement reste celui de l'étude plane.",
+    "transformer": "Transformer en 3D",
+    "rien_a_transformer": "Dessinez d'abord un mécanisme : il n'y a aucun solide à représenter en 3D.",
+    "transforme": "Représentation 3D créée : {nombre} dimension(s) proposée(s), à confirmer dans le panneau Dimensions 3D.",
+    "transforme_complet": "Représentation 3D à jour : toutes les dimensions sont confirmées.",
+    "dimensions": "Dimensions 3D",
+    "note": "Les longueurs viennent du schéma 2D. Épaisseurs, largeurs, couches et diamètres d'axes sont proposés : vérifiez-les et confirmez-les. Une pièce non confirmée reste translucide.",
+    "forme": "Forme",
+    "epaisseur": "Épaisseur",
+    "largeur": "Largeur",
+    "couche": "Couche (profondeur)",
+    "confirme": "Dimensions confirmées",
+    "axes": "Axes des pivots",
+    "diametre": "Ø axe {nom}",
+    "tout_confirmer": "Tout confirmer",
+    "proposer": "Proposer à nouveau",
+    "proposer_aide": "Recalcule les valeurs proposées pour tout ce qui n'est pas encore confirmé",
+    "vue": "Vue",
+    "vue_iso": "Iso",
+    "vue_face": "Face",
+    "vue_dessus": "Dessus",
+    "vue_cote": "Côté",
+    "ajuster": "Ajuster",
+    "perspective": "Perspective",
+    "eclate": "Vue éclatée",
+    "isoler": "Montrer seulement la pièce choisie",
+    "image": "Enregistrer l'image (PNG)",
+    "retour": "Retour au schéma 2D",
+    "statut_confirme": "Dimensions confirmées",
+    "statut_propose": "Dimensions proposées, à confirmer",
+    "formes": {
+      "barre": "Barre",
+      "plaque": "Plaque",
+      "disque": "Disque / roue",
+      "bloc": "Bloc (coulisseau)",
+      "supports": "Socles et rails",
+      "masque": "Masqué"
+    }
   }
 }

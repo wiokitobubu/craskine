@@ -21,6 +21,7 @@ from .actions import ActionMecanique, Couple, Force, Ressort
 from .contacts import Contact, contact_came_plateau, contact_came_point, contact_cremaillere, contact_roues
 from .etude import Etude
 from .fond import FondPlan
+from .geometrie3d import Modele3D
 from .liaisons import Came, Encastrement, Engrenage, Glissiere, Liaison, Pivot, classe_liaison
 from .lois import LoiMouvement
 from .moteur import Moteur
@@ -84,6 +85,8 @@ class Mecanisme:
     affichage: Dict[str, Any] = field(default_factory=lambda: dict(AFFICHAGE_PAR_DEFAUT))
     fond: Optional[FondPlan] = None
     """Photo d'un schéma affichée sous le mécanisme (voir ``craskine.modele.fond``)."""
+    modele3d: Optional[Modele3D] = None
+    """Dimensions de la représentation 3D (« Transformer en 3D »), ``None`` tant qu'elle n'a pas été demandée."""
 
     def __post_init__(self) -> None:
         if ID_BATI not in self.solides:

@@ -22,7 +22,12 @@ def _version_1_vers_2(donnees: Dict[str, Any]) -> Dict[str, Any]:
     return donnees
 
 
-MIGRATIONS: Dict[int, Migration] = {1: _version_1_vers_2}
+def _version_2_vers_3(donnees: Dict[str, Any]) -> Dict[str, Any]:
+    """La version 3 n'ajoute que des éléments facultatifs (``modele_3d``, ``etude.balayage``)."""
+    return donnees
+
+
+MIGRATIONS: Dict[int, Migration] = {1: _version_1_vers_2, 2: _version_2_vers_3}
 
 
 def migrer(donnees: Dict[str, Any], version: int, rapport: Rapport) -> Dict[str, Any]:

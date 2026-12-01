@@ -540,11 +540,31 @@ def test_resultats_ignores_si_le_modele_change_pendant_le_calcul(fenetre):
     doc.nouveau(m)
     f.lancer_etude()
     with doc.modification() as modele:
-        modele.titre = "modifié pendant le calcul"
+        modele.solides["S1"].inertie.masse = 2.0  # change la physique : le calcul en cours est périmé
     assert f.attendre_calcul()
     traiter(20)
     assert doc.resultats is None
     assert tr("etude.modele_modifie") in f.journal.textes()[-1]
+
+
+def test_modifications_sans_effet_sur_le_calcul_gardent_les_resultats(fenetre):
+    """Titre, unités d'affichage, représentation 3D : les résultats restent valables."""
+    f, doc = fenetre, fenetre.doc
+    doc.nouveau(B.bielle_manivelle())
+    calculer(f)
+    resultats = doc.resultats
+    with doc.modification() as modele:
+        modele.titre = "Nouveau titre"
+        modele.unites.longueur = "m"
+    f.transformer_en_3d()
+    traiter()
+    assert doc.resultats is resultats and doc.mecanisme.modele3d is not None
+    f.lancer_etude()
+    with doc.modification() as modele:
+        modele.titre = "modifié pendant le calcul"
+    assert f.attendre_calcul()
+    traiter(20)
+    assert doc.resultats is not None and doc.resultats is not resultats  # le nouveau calcul est gardé
 
 
 def test_arret_du_calcul(fenetre):
@@ -1364,3 +1384,46 @@ def test_aucune_donnee_inventee_aux_points_morts(fenetre):
     f.courbes.ajouter_courbe("point/S3/P1/x")
     _, y = f.courbes.graphes[0].listDataItems()[0].getData()
     assert np.isnan(y[10]) and np.all(np.isfinite(np.delete(y, 10)))
+
+
+# ---------------------------------------------------------------------- vue 3D
+
+def test_transformer_en_3d_depuis_la_fenetre(fenetre):
+    f, doc = fenetre, fenetre.doc
+    page = f.page3d
+    assert page.invitation.isVisibleTo(page) and not page.separateur.isVisibleTo(page)
+    doc.nouveau(B.EXEMPLES["bielle_manivelle"]())
+    calculer(f)
+    f.commandes["transformer_3d"].trigger()
+    traiter()
+    assert f.onglets_centre.currentWidget() is page and page.separateur.isVisible()
+    modele = doc.mecanisme.modele3d
+    assert modele is not None and page.vue.a_confirmer == len(modele.a_confirmer()) > 0
+    assert page.vue.nb_faces_dessinees > 0 or page.vue.grab()  # dessinée
+    # saisir une épaisseur : la pièce est confirmée, et l'on peut annuler
+    panneau = page.panneau
+    panneau.solide = "S1"
+    panneau.actualiser()
+    saisir(panneau.epaisseur, "7")
+    piece = doc.mecanisme.modele3d.pieces["S1"]
+    assert piece.epaisseur == pytest.approx(0.007) and piece.confirme
+    f.commandes["annuler"].trigger()
+    traiter()
+    assert not doc.mecanisme.modele3d.pieces["S1"].confirme
+    panneau.bouton_confirmer.click()
+    traiter()
+    assert not doc.mecanisme.modele3d.a_confirmer() and page.vue.a_confirmer == 0
+    # l'animation pilote aussi la vue 3D
+    doc.definir_indice(100)
+    traiter()
+    assert page.vue.poses["S1"] == pytest.approx(doc.pose("S1"))
+    # retour au schéma 2D
+    panneau.bouton_retour.click()
+    assert f.onglets_centre.currentIndex() == 0
+    assert doc.resultats is not None  # la 3D ne touche pas aux résultats du calcul
+
+
+def test_transformer_en_3d_sans_mecanisme(fenetre):
+    fenetre.transformer_en_3d()
+    assert fenetre.doc.mecanisme.modele3d is None
+    assert tr("vue3d.rien_a_transformer") in fenetre.journal.textes()[-1]

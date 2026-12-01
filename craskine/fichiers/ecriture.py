@@ -113,6 +113,14 @@ def mecanisme_vers_dict(mecanisme: Mecanisme, horodatage: Optional[str] = None) 
         },
         "affichage": dict(mecanisme.affichage),
     }
+    if mecanisme.modele3d is not None:
+        m3 = mecanisme.modele3d
+        document["representation_3d"] = {
+            "jeu": m3.jeu,
+            "solides": [{"solide": sid, "forme": p.forme, "epaisseur": p.epaisseur, "largeur": p.largeur, "couche": p.couche, "confirme": p.confirme}
+                       for sid, p in m3.pieces.items()],
+            "liaisons": [{"liaison": lid, "diametre": a.diametre, "confirme": a.confirme} for lid, a in m3.axes.items()],
+        }
     if mecanisme.fond is not None:
         fond = mecanisme.fond
         document["fond"] = {

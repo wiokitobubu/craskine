@@ -348,7 +348,7 @@ class _Lecteur:
 
 CLES_RACINE = (
     "format", "version", "application", "dimension", "meta", "unites", "solides",
-    "liaisons", "actions", "moteurs", "etude", "affichage", "titre", "auteur", "description", "fond",
+    "liaisons", "actions", "moteurs", "etude", "affichage", "titre", "auteur", "description", "fond", "representation_3d",
 )
 
 CLES_FOND = ("nom", "format", "largeur_px", "hauteur_px", "x", "y", "largeur", "angle", "opacite", "visible", "image")
@@ -421,6 +421,48 @@ def _lire_meta(lecteur: _Lecteur, donnees: Dict[str, Any], mecanisme: Mecanisme)
                     mecanisme.affichage[cle] = nombre
         if mecanisme.affichage["pas_grille"] <= 0.0:
             mecanisme.affichage["pas_grille"] = AFFICHAGE_PAR_DEFAUT["pas_grille"]
+
+
+def _lire_modele_3d(lecteur: _Lecteur, donnees: Dict[str, Any], mecanisme: Mecanisme) -> None:
+    """Dimensions de la représentation 3D : une valeur invalide est écartée (avertissement), jamais le projet."""
+    from ..modele.geometrie3d import FORMES, FORMES_BATI, Axe3D, Modele3D, Piece3D
+
+    brut = donnees.get("representation_3d")
+    if brut is None:
+        return
+    rapport = lecteur.rapport
+    if not isinstance(brut, dict):
+        rapport.avertissement("modele_3d_ignore", "representation_3d")
+        return
+
+    def positif(valeur: Any, defaut: float) -> Optional[float]:
+        nombre = lecteur.vers_nombre(valeur) if valeur is not None else defaut
+        return nombre if nombre is not None and math.isfinite(nombre) and 0.0 < nombre < 1e3 else None
+
+    modele = Modele3D()
+    jeu = positif(brut.get("jeu"), modele.jeu)
+    modele.jeu = jeu if jeu is not None else modele.jeu
+    for i, p in enumerate(brut.get("solides") if isinstance(brut.get("solides"), list) else []):
+        sid = p.get("solide") if isinstance(p, dict) else None
+        if sid not in mecanisme.solides:
+            rapport.avertissement("modele_3d_element_ignore", f"representation_3d.solides[{i}]")
+            continue
+        formes = FORMES_BATI if mecanisme.solides[sid].bati else FORMES
+        forme = p.get("forme") if p.get("forme") in formes else formes[0]
+        epaisseur, largeur = positif(p.get("epaisseur"), 0.005), positif(p.get("largeur"), 0.01)
+        couche = lecteur.vers_nombre(p.get("couche", 1))
+        if epaisseur is None or largeur is None or couche is None or not 0 <= couche <= 50:
+            rapport.avertissement("modele_3d_element_ignore", f"representation_3d.solides[{i}]")
+            continue
+        modele.pieces[sid] = Piece3D(forme, epaisseur, largeur, int(couche), bool(p.get("confirme", False)))
+    for i, a in enumerate(brut.get("liaisons") if isinstance(brut.get("liaisons"), list) else []):
+        lid = a.get("liaison") if isinstance(a, dict) else None
+        diametre = positif(a.get("diametre"), 0.006) if isinstance(a, dict) else None
+        if lid not in mecanisme.liaisons or diametre is None:
+            rapport.avertissement("modele_3d_element_ignore", f"representation_3d.liaisons[{i}]")
+            continue
+        modele.axes[lid] = Axe3D(diametre, bool(a.get("confirme", False)))
+    mecanisme.modele3d = modele
 
 
 def _lire_fond(lecteur: _Lecteur, donnees: Dict[str, Any], mecanisme: Mecanisme) -> None:
@@ -1070,6 +1112,7 @@ def dict_vers_mecanisme(donnees: Any, tolerant: bool = False) -> ResultatLecture
     _lire_actions(lecteur, donnees, mecanisme)
     _lire_moteurs(lecteur, donnees, mecanisme)
     _lire_fond(lecteur, donnees, mecanisme)
+    _lire_modele_3d(lecteur, donnees, mecanisme)
 
     for probleme in mecanisme.verifier():
         if probleme.gravite == "erreur":

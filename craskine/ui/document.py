@@ -19,7 +19,8 @@ from __future__ import annotations
 import math
 import os
 from contextlib import contextmanager
-from dataclasses import dataclass
+import copy
+from dataclasses import dataclass, replace
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 from PySide6.QtCore import QObject, Signal
@@ -56,6 +57,8 @@ class Document(QObject):
         self.selection: Optional[Ref] = None
         self.resultats: Optional[Resultats] = None
         self.resultats_par_categorie: Dict[str, Resultats] = {}
+        self._empreinte_resultats: Optional[Tuple[Any, ...]] = None
+        """Copie de ce dont dépendaient les derniers résultats (voir ``_empreinte``)."""
         """Derniers résultats de chaque catégorie de courbes (cinématique, statique, dynamique),
         tous calculés sur le modèle actuel : vidé à chaque modification."""
         self.indice = 0
@@ -100,14 +103,30 @@ class Document(QObject):
         """La prochaine modification ouvrira une nouvelle étape d'annulation."""
         self._fusion = ""
 
+    @staticmethod
+    def _empreinte(m: Mecanisme) -> Tuple[Any, ...]:
+        """Ce dont dépendent les résultats d'un calcul.
+
+        La représentation 3D, la photo de fond, les unités d'affichage, le
+        titre ou le type d'étude choisi ne changent rien aux résultats déjà
+        calculés : les modifier ne les efface pas.
+        """
+        return (m.solides, m.liaisons, m.actions, m.moteurs, replace(m.etude, type=""))
+
+    def _resultats_encore_valides(self) -> bool:
+        return self._empreinte_resultats is not None and self._empreinte(self.mecanisme) == self._empreinte_resultats
+
     def _apres_changement(self) -> None:
         # L'état est d'abord rendu cohérent, les vues ne sont prévenues qu'ensuite :
         # aucune ne doit voir une sélection qui désigne un objet disparu.
         selection_perdue = self.selection is not None and self.objet(self.selection) is None
-        resultats_perdus = self.resultats is not None
+        valides = self._resultats_encore_valides()
+        resultats_perdus = self.resultats is not None and not valides
         if selection_perdue:
             self.selection = None
-        self.resultats_par_categorie.clear()
+        if not valides:
+            self.resultats_par_categorie.clear()
+            self._empreinte_resultats = None
         if resultats_perdus:
             self.resultats = None
             self.indice = 0
@@ -155,6 +174,7 @@ class Document(QObject):
         self.selection = None
         self.resultats = None
         self.resultats_par_categorie.clear()
+        self._empreinte_resultats = None
         self.indice = 0
         self.resultats_change.emit()
         self.selection_change.emit()
@@ -245,9 +265,11 @@ class Document(QObject):
         self.resultats = resultats
         if resultats is None:
             self.resultats_par_categorie.clear()
+            self._empreinte_resultats = None
         else:
             for categorie in resultats.categories:
                 self.resultats_par_categorie[categorie] = resultats
+            self._empreinte_resultats = copy.deepcopy(self._empreinte(self.mecanisme))
         self.indice = 0
         self.resultats_change.emit()
         self.temps_change.emit(0)

@@ -129,7 +129,8 @@
     "outil_photo": "Move the photo",
     "tutoriel": "&Tutorial",
     "cours": "&Course sheets",
-    "accueil": "&Home"
+    "accueil": "&Home",
+    "transformer_3d": "Transform to &3D"
   },
 
   "aide_action": {
@@ -165,7 +166,8 @@
     "outil_photo": "Drag the background photo to align it with the grid",
     "tutoriel": "Animated guided tour of CRASKINE's tools",
     "cours": "Course sheets: kinematics, statics, dynamics, torsors, gears…",
-    "accueil": "Home page: new project, recent projects, examples, help"
+    "accueil": "Home page: new project, recent projects, examples, help",
+    "transformer_3d": "Turns the 2D kinematic diagram into a 3D representation of the mechanism: the dimensions missing from the diagram are asked for"
   },
 
   "contexte": {
@@ -911,7 +913,9 @@
       "contact_lineaire_en_glissiere": "linear contact converted into a slider (spatial model: planar contact), equivalent in the plane.",
       "action_ignoree": "force on an unknown body or on the frame, ignored.",
       "mode_statique_web": "project in static mode: inertia is disabled (quasi-static computation).",
-      "aucun_solide_web": "the project contains no body."
+      "aucun_solide_web": "the project contains no body.",
+      "modele_3d_ignore": "the 3D representation section is unreadable: it is ignored, the rest of the project is opened.",
+      "modele_3d_element_ignore": "invalid 3D dimensions, or for an unknown element: ignored (they will be proposed again)."
     },
     "modele_ouvert": "New project from the “{nom}” template.",
     "filtre_excel": "Excel workbook (*.xlsx)",
@@ -1252,5 +1256,50 @@
     "train_epicycloidal": "Willis formula, fixed ring gear",
     "pignon_cremaillere": "Rotation turned into translation",
     "bielle_manivelle_guidee": "Rod end guided by a rail (point contact)"
+  },
+
+  "vue3d": {
+    "onglet_2d": "2D diagram",
+    "titre_onglet": "3D view",
+    "mention": "3D representation · planar motion computed in 2D · no 3D dynamic simulation",
+    "a_confirmer": "{nombre} proposed dimension(s) to confirm: translucent parts",
+    "invitation": "A planar kinematic diagram does not contain the thickness of the parts, their width or the diameter of the pins. \"Transform to 3D\" proposes values in proportion to the mechanism, to confirm or correct, then shows the mechanism in volume. The motion stays that of the planar study.",
+    "transformer": "Transform to 3D",
+    "rien_a_transformer": "Draw a mechanism first: there is no body to represent in 3D.",
+    "transforme": "3D representation created: {nombre} proposed dimension(s) to confirm in the 3D dimensions panel.",
+    "transforme_complet": "3D representation up to date: every dimension is confirmed.",
+    "dimensions": "3D dimensions",
+    "note": "Lengths come from the 2D diagram. Thicknesses, widths, layers and pin diameters are proposed: check and confirm them. An unconfirmed part stays translucent.",
+    "forme": "Shape",
+    "epaisseur": "Thickness",
+    "largeur": "Width",
+    "couche": "Layer (depth)",
+    "confirme": "Dimensions confirmed",
+    "axes": "Revolute pins",
+    "diametre": "Ø pin {nom}",
+    "tout_confirmer": "Confirm all",
+    "proposer": "Propose again",
+    "proposer_aide": "Recomputes the proposed values for everything not yet confirmed",
+    "vue": "View",
+    "vue_iso": "Iso",
+    "vue_face": "Front",
+    "vue_dessus": "Top",
+    "vue_cote": "Side",
+    "ajuster": "Fit",
+    "perspective": "Perspective",
+    "eclate": "Exploded view",
+    "isoler": "Show only the chosen part",
+    "image": "Save the image (PNG)",
+    "retour": "Back to the 2D diagram",
+    "statut_confirme": "Dimensions confirmed",
+    "statut_propose": "Proposed dimensions, to confirm",
+    "formes": {
+      "barre": "Bar",
+      "plaque": "Plate",
+      "disque": "Disc / wheel",
+      "bloc": "Block (slider)",
+      "supports": "Pedestals and rails",
+      "masque": "Hidden"
+    }
   }
 }

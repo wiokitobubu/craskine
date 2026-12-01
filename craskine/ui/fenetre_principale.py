@@ -8,6 +8,8 @@ et ``fichiers`` : la fenêtre ne fait que relier l'utilisateur au document.
 
 from __future__ import annotations
 
+import copy
+
 import os
 from typing import Dict, List, Optional
 
@@ -64,6 +66,7 @@ from .panneaux.validation import PanneauValidation
 from .schema import VueSchema
 from .theme import theme
 from .accueil import BandeauMarque, PageAccueil
+from .vue3d import PageVue3D
 from .tutoriel import SuperpositionTutoriel
 
 RECENTS_MAX = 8
@@ -139,11 +142,18 @@ class FenetrePrincipale(QMainWindow):
 
         self.vue = VueSchema(self.doc)
         self.lecteur = BarreLecture(self.doc)
+        # espace central : le schéma 2D et sa représentation 3D, l'animation sous les deux
+        self.page3d = PageVue3D(self.doc)
+        self.onglets_centre = QTabWidget()
+        self.onglets_centre.setObjectName("onglets_centre")
+        self.onglets_centre.setDocumentMode(True)
+        self.onglets_centre.addTab(self.vue, "")
+        self.onglets_centre.addTab(self.page3d, "")
         centre = QWidget()
         disposition = QVBoxLayout(centre)
         disposition.setContentsMargins(0, 0, 0, 0)
         disposition.setSpacing(0)
-        disposition.addWidget(self.vue, 1)
+        disposition.addWidget(self.onglets_centre, 1)
         disposition.addWidget(self.lecteur)
         self.setCentralWidget(centre)
 
@@ -182,6 +192,8 @@ class FenetrePrincipale(QMainWindow):
         self._creer_barres()
         self._creer_barre_etat()
         self._creer_bandeau()
+        self.page3d.transformer_demande.connect(self.transformer_en_3d)
+        self.page3d.retour_2d.connect(lambda: self.onglets_centre.setCurrentIndex(0))
         self.page_accueil = PageAccueil(self)
         self.page_accueil.demande.connect(self._sur_accueil)
 
@@ -306,6 +318,7 @@ class FenetrePrincipale(QMainWindow):
         a("tutoriel", self.tutoriel, QKeySequence("F1"), "tutoriel")
         a("cours", lambda: self.ouvrir_cours(self.cours.fiche, ""), QKeySequence("Shift+F1"), "cours")
         a("accueil", self.accueillir, QKeySequence("Ctrl+Shift+H"), "accueil")
+        a("transformer_3d", self.transformer_en_3d, QKeySequence("Ctrl+3"), "cube")
 
     def _creer_bandeau(self) -> None:
         """Barre supérieure au logo de CRASKINE, au-dessus des menus.
@@ -372,6 +385,8 @@ class FenetrePrincipale(QMainWindow):
         m["modele"].addSeparator()
         m["modele"].addAction(a["pivots_automatiques"])
         m["modele"].addSeparator()
+        m["modele"].addAction(a["transformer_3d"])
+        m["modele"].addSeparator()
         self.menu_photo = m["modele"].addMenu("")
         self.menu_photo.addActions([a["importer_photo"], a["outil_etalonnage"], a["outil_photo"], a["detecter_formes"]])
         self.menu_photo.addSeparator()
@@ -403,6 +418,8 @@ class FenetrePrincipale(QMainWindow):
         self.barre_principale.addActions([a["montrer_reactions"], a["montrer_vitesses"], a["montrer_trajectoires"]])
         self.barre_principale.addSeparator()
         self.barre_principale.addActions([a["lancer"], a["equilibre"]])
+        self.barre_principale.addSeparator()
+        self.barre_principale.addAction(a["transformer_3d"])
         espace = QWidget()
         espace.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self.barre_principale.addWidget(espace)
@@ -446,6 +463,10 @@ class FenetrePrincipale(QMainWindow):
             action.setStatusTip("")
         for nom, menu in self.menus.items():
             menu.setTitle(tr(f"menu.{nom}"))
+        self.onglets_centre.setTabText(0, tr("vue3d.onglet_2d"))
+        self.onglets_centre.setTabText(1, tr("vue3d.titre_onglet"))
+        self.onglets_centre.setTabIcon(0, icone("barre", taille=16))
+        self.onglets_centre.setTabIcon(1, icone("cube", taille=16))
         self.menu_recents.setTitle(tr("menu.recents"))
         self.menu_exemples.setTitle(tr("menu.exemples"))
         self.menu_modeles.setTitle(tr("menu.modeles"))
@@ -944,6 +965,28 @@ class FenetrePrincipale(QMainWindow):
         self._tutoriel = None
         self.noter("info", tr("tutoriel.termine_message"))
 
+    def transformer_en_3d(self) -> None:
+        """Crée (ou complète) la représentation 3D et ouvre l'espace 3D.
+
+        Les dimensions absentes du schéma sont proposées « à confirmer » ;
+        celles que l'utilisateur a déjà confirmées sont conservées.
+        """
+        from ..modele.geometrie3d import proposer
+
+        m = self.doc.mecanisme
+        if not m.solides_mobiles():
+            self.noter("avertissement", tr("vue3d.rien_a_transformer"))
+            return
+        nouveau = proposer(m, m.modele3d)
+        if nouveau != m.modele3d:
+            with self.doc.modification() as modele:
+                modele.modele3d = proposer(modele, modele.modele3d)
+        self.onglets_centre.setCurrentWidget(self.page3d)
+        self.page3d.actualiser()
+        self.page3d.vue.ajuster()
+        restant = len(self.doc.mecanisme.modele3d.a_confirmer())
+        self.noter("info", tr("vue3d.transforme", nombre=restant) if restant else tr("vue3d.transforme_complet"))
+
     def accueillir(self) -> None:
         """Montre la page d'accueil de CRASKINE (projets récents, exemples, aide)."""
         if self._tutoriel is not None:
@@ -995,6 +1038,7 @@ class FenetrePrincipale(QMainWindow):
             return
         self.lecteur.arreter()
         self._revision_calcul = self._revision
+        self._empreinte_calcul = copy.deepcopy(Document._empreinte(self.doc.mecanisme))
         self._calcul = Calcul(self.doc.mecanisme, self)
         self._calcul.progression.connect(self.etude.avancement)
         self._calcul.termine.connect(self._calcul_termine)
@@ -1032,7 +1076,8 @@ class FenetrePrincipale(QMainWindow):
         self.noter("erreur", texte, 10000)
 
     def _calcul_termine(self, resultats: Resultats) -> None:
-        if self._revision_calcul != self._revision:
+        # modifié pendant le calcul ? Seul compte ce dont dépendent les résultats (pas la 3D, ni la photo…)
+        if Document._empreinte(self.doc.mecanisme) != self._empreinte_calcul:
             self.noter("avertissement", tr("etude.modele_modifie"))
             self.etude.afficher_bilan(tr("etude.modele_modifie"), "attention")
             return
