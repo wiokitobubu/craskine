@@ -523,7 +523,9 @@
       "RK45": "RK45 (explicite)"
     },
     "precision": "Précision",
-    "precision_aide": "Tolérance relative de l'intégrateur : 1e-8 par défaut ; 1e-6 calcule plus vite."
+    "precision_aide": "Tolérance relative de l'intégrateur : 1e-8 par défaut ; 1e-6 calcule plus vite.",
+    "balayage": "Sur plusieurs positions (balayage des moteurs)",
+    "balayage_aide": "Coché : le principe fondamental de la statique est appliqué à chaque position parcourue par les moteurs pendant la durée choisie (calcul quasi statique, sans effet d'inertie). Les courbes statiques montrent alors l'évolution des réactions en fonction de la position ou de l'angle. Décoché : PFS dans la seule position affichée."
   },
 
   "lecteur": {
@@ -587,7 +589,7 @@
     "revenir_au_temps": "Revenir au temps",
     "utiliser_abscisse": "Utiliser comme abscisse",
     "tout_decocher": "Tout décocher",
-    "exporter_csv": "Exporter (CSV)",
+    "exporter_csv": "Enregistrer les valeurs des courbes (CSV, lisible par Excel)",
     "aucun_resultat": "Lancez une étude pour tracer des courbes.",
     "aucune_grandeur": "Cochez des grandeurs dans la liste pour les tracer.",
     "etude_statique": "Étude statique : un seul instant. Les valeurs sont dans l'onglet Efforts.",
@@ -618,7 +620,68 @@
     "vue_vide": "(rien à tracer)",
     "pic": "Pic hors échelle ({valeur} {unite}) non représenté.",
     "zone_point_mort": "Passage près d'un point mort : le moteur y a peu de prise sur le mécanisme.",
-    "suivi": "Objet suivi : {nom}."
+    "suivi": "Objet suivi : {nom}.",
+    "categorie": {
+      "cinematique": "Cinématique",
+      "statique": "Statique",
+      "dynamique": "Dynamique"
+    },
+    "categorie_aide": {
+      "cinematique": "Positions, vitesses et accélérations linéaires et angulaires, trajectoires des points",
+      "statique": "Réactions des liaisons, composantes X et Y, moments transmissibles, forces appliquées, efforts moteurs (principe fondamental de la statique)",
+      "dynamique": "Réactions dynamiques, couples moteurs et résistants, puissance, énergies (principe fondamental de la dynamique)"
+    },
+    "objet": "Objet",
+    "grandeur": "Grandeur",
+    "axe_horizontal": "Axe horizontal",
+    "ajouter": "Ajouter la courbe",
+    "liste": "Courbes affichées",
+    "par_defaut": "Par défaut",
+    "vider": "Tout retirer",
+    "masquer": "Masquer la courbe",
+    "afficher": "Afficher la courbe",
+    "changer_couleur": "Changer la couleur",
+    "retirer": "Retirer la courbe",
+    "exporter_png": "Enregistrer les graphiques en image (PNG)",
+    "mecanisme": "Mécanisme (énergies)",
+    "famille_court": {
+      "point": "Point",
+      "solide": "Solide",
+      "liaison": "Liaison",
+      "moteur": "Moteur",
+      "action": "Action",
+      "energie": "Mécanisme"
+    },
+    "aucune_courbe": "Aucune courbe : choisissez un objet et une grandeur, puis « Ajouter la courbe ».",
+    "diagramme_titre": "Diagramme",
+    "diagramme_note": "Étude statique dans une seule position : les efforts sont comparés d'une liaison à l'autre. Pour suivre leur évolution en fonction de la position ou de l'angle, cochez « Sur plusieurs positions » dans l'onglet Étude.",
+    "diagramme": {
+      "R": "Réactions des liaisons (résultante)",
+      "XY": "Composantes X et Y des réactions",
+      "N": "Moments transmissibles",
+      "contacts": "Efforts de contact (normal, tangentiel, radial)",
+      "actions": "Forces appliquées",
+      "moteurs": "Efforts moteurs"
+    },
+    "vide": {
+      "cinematique": "Aucun résultat cinématique pour ce mécanisme. Une étude cinématique (mouvement imposé par les moteurs) ou dynamique fournit positions, vitesses, accélérations et trajectoires.",
+      "statique": "Aucun résultat statique pour ce mécanisme. Une étude statique donne les réactions dans la position affichée, ou sur toutes les positions d'un balayage des moteurs.",
+      "dynamique": "Aucun résultat dynamique pour ce mécanisme. Une étude dynamique, ou une étude cinématique avec inertie, fournit les efforts du principe fondamental de la dynamique."
+    },
+    "lancer": {
+      "cinematique": "Lancer l'étude cinématique",
+      "statique": "Lancer l'étude statique",
+      "dynamique": "Lancer l'étude dynamique"
+    },
+    "source": {
+      "texte": "{etude} · {instants} instant(s)",
+      "statique": "Étude statique, une position",
+      "statique_balayage": "Étude statique sur plusieurs positions",
+      "cinematique_inertie": "Étude cinématique (efforts par le PFD)",
+      "cinematique_quasi": "Étude cinématique quasi statique",
+      "dynamique": "Étude dynamique",
+      "incomplet": "calcul arrêté avant la fin"
+    }
   },
 
   "grandeur": {
@@ -659,7 +722,8 @@
     "Ft": "Effort tangentiel Ft",
     "Fr": "Effort radial Fr",
     "couple_a": "Couple sur la roue A",
-    "couple_b": "Couple sur la roue B"
+    "couple_b": "Couple sur la roue B",
+    "trajectoire": "trajectoire (y en fonction de x)"
   },
 
   "resultats": {
@@ -686,7 +750,8 @@
       "liaison_non_geree": "Type de liaison non géré par le solveur : {type}.",
       "trop_d_instants": "Trop d'instants à calculer ({nombre}). Augmentez le pas ou réduisez la durée (maximum : {maximum}).",
       "erreur_numerique": "Le calcul a rencontré un problème numérique : les données sont probablement démesurées ou la configuration singulière ({message}).",
-      "inattendue": "Erreur imprévue pendant le calcul : {message}"
+      "inattendue": "Erreur imprévue pendant le calcul : {message}",
+      "balayage_sans_moteur": "Statique sur plusieurs positions : il faut au moins un moteur pour faire parcourir les positions au mécanisme. Ajoutez un moteur (outil Moteur, touche O) ou décochez « Sur plusieurs positions »."
     },
     "message": {
       "mouvement_impossible": "Mouvement impossible au-delà de t = {t} s : la loi du moteur demande une position que le mécanisme ne peut pas atteindre (fin de course, position limite). Calcul arrêté à cet instant. Pour faire tourner le mécanisme au-delà d'un point mort, motorisez la manivelle plutôt que le piston, ou faites une étude dynamique : l'inertie fait franchir les points morts.",

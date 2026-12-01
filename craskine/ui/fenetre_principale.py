@@ -200,6 +200,7 @@ class FenetrePrincipale(QMainWindow):
         self.etude.annuler.connect(self.arreter_calcul)
         self.etude.equilibre.connect(self.chercher_equilibre)
         self.courbes.exporter_demande.connect(self.exporter_resultats)
+        self.courbes.lancer_demande.connect(self.lancer_etude_de_type)
         self.proprietes.outil_demande.connect(self.vue.choisir_outil)
         self.proprietes.detection_demandee.connect(self.detecter_formes)
         aide.ouvrir.connect(self.ouvrir_cours)
@@ -854,7 +855,7 @@ class FenetrePrincipale(QMainWindow):
         )
         libelles = {cle: self.courbes.libelle(cle, avec_unite=False) for cle in choisies}
         try:
-            lignes = exporter_excel(resultats, chemin, choisies, unites, libelles, self.courbes.graphiques_excel(), textes)
+            lignes = exporter_excel(resultats, chemin, choisies, unites, libelles, self.courbes.graphiques_excel(choisies), textes)
         except ErreurEcriture as erreur:
             self._erreur_fichier(erreur)
             return False
@@ -982,6 +983,13 @@ class FenetrePrincipale(QMainWindow):
             self.noter("info", tr("accueil_dialogue.bon_travail"))
 
     # ------------------------------------------------------------------- calcul
+    def lancer_etude_de_type(self, type_etude: str) -> None:
+        """Choisit le type d'étude (depuis l'onglet Courbes) puis la lance."""
+        if self.doc.mecanisme.etude.type != type_etude:
+            with self.doc.modification() as m:
+                m.etude.type = type_etude
+        self.lancer_etude()
+
     def lancer_etude(self) -> None:
         if self._calcul is not None:
             return

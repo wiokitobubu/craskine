@@ -523,7 +523,9 @@
       "RK45": "RK45 (explicit)"
     },
     "precision": "Precision",
-    "precision_aide": "Relative tolerance of the integrator: 1e-8 by default; 1e-6 computes faster."
+    "precision_aide": "Relative tolerance of the integrator: 1e-8 by default; 1e-6 computes faster.",
+    "balayage": "Over several positions (motor sweep)",
+    "balayage_aide": "Checked: the fundamental principle of statics is applied at every position the motors go through during the chosen duration (quasi-static computation, no inertia effect). The static curves then show how the reactions change with position or angle. Unchecked: statics in the displayed position only."
   },
 
   "lecteur": {
@@ -587,7 +589,7 @@
     "revenir_au_temps": "Back to time",
     "utiliser_abscisse": "Use as X axis",
     "tout_decocher": "Uncheck all",
-    "exporter_csv": "Export (CSV)",
+    "exporter_csv": "Save the curve values (CSV, readable by Excel)",
     "aucun_resultat": "Run a study to plot curves.",
     "aucune_grandeur": "Check quantities in the list to plot them.",
     "etude_statique": "Static study: a single instant. The values are in the Forces tab.",
@@ -618,7 +620,68 @@
     "vue_vide": "(nothing to plot)",
     "pic": "Off-scale peak ({valeur} {unite}) not shown.",
     "zone_point_mort": "Passing near a dead point: the motor has little grip on the mechanism there.",
-    "suivi": "Followed object: {nom}."
+    "suivi": "Followed object: {nom}.",
+    "categorie": {
+      "cinematique": "Kinematics",
+      "statique": "Statics",
+      "dynamique": "Dynamics"
+    },
+    "categorie_aide": {
+      "cinematique": "Linear and angular positions, velocities and accelerations, point trajectories",
+      "statique": "Joint reactions, X and Y components, transmissible moments, applied forces, motor efforts (fundamental principle of statics)",
+      "dynamique": "Dynamic reactions, motor and resisting torques, power, energies (fundamental principle of dynamics)"
+    },
+    "objet": "Object",
+    "grandeur": "Quantity",
+    "axe_horizontal": "Horizontal axis",
+    "ajouter": "Add the curve",
+    "liste": "Displayed curves",
+    "par_defaut": "Default",
+    "vider": "Remove all",
+    "masquer": "Hide the curve",
+    "afficher": "Show the curve",
+    "changer_couleur": "Change the colour",
+    "retirer": "Remove the curve",
+    "exporter_png": "Save the charts as an image (PNG)",
+    "mecanisme": "Mechanism (energies)",
+    "famille_court": {
+      "point": "Point",
+      "solide": "Body",
+      "liaison": "Joint",
+      "moteur": "Motor",
+      "action": "Load",
+      "energie": "Mechanism"
+    },
+    "aucune_courbe": "No curve: choose an object and a quantity, then \"Add the curve\".",
+    "diagramme_titre": "Chart",
+    "diagramme_note": "Static study in a single position: efforts are compared from one joint to another. To follow how they change with position or angle, tick \"Over several positions\" in the Study tab.",
+    "diagramme": {
+      "R": "Joint reactions (resultant)",
+      "XY": "X and Y components of the reactions",
+      "N": "Transmissible moments",
+      "contacts": "Contact forces (normal, tangential, radial)",
+      "actions": "Applied forces",
+      "moteurs": "Motor efforts"
+    },
+    "vide": {
+      "cinematique": "No kinematic result for this mechanism. A kinematic study (motion imposed by the motors) or a dynamic study provides positions, velocities, accelerations and trajectories.",
+      "statique": "No static result for this mechanism. A static study gives the reactions in the displayed position, or at every position of a motor sweep.",
+      "dynamique": "No dynamic result for this mechanism. A dynamic study, or a kinematic study with inertia, provides the efforts of the fundamental principle of dynamics."
+    },
+    "lancer": {
+      "cinematique": "Run the kinematic study",
+      "statique": "Run the static study",
+      "dynamique": "Run the dynamic study"
+    },
+    "source": {
+      "texte": "{etude} · {instants} instant(s)",
+      "statique": "Static study, one position",
+      "statique_balayage": "Static study over several positions",
+      "cinematique_inertie": "Kinematic study (efforts from dynamics)",
+      "cinematique_quasi": "Quasi-static kinematic study",
+      "dynamique": "Dynamic study",
+      "incomplet": "computation stopped before the end"
+    }
   },
 
   "grandeur": {
@@ -659,7 +722,8 @@
     "Ft": "Tangential force Ft",
     "Fr": "Radial force Fr",
     "couple_a": "Torque on gear A",
-    "couple_b": "Torque on gear B"
+    "couple_b": "Torque on gear B",
+    "trajectoire": "trajectory (y versus x)"
   },
 
   "resultats": {
@@ -686,7 +750,8 @@
       "liaison_non_geree": "Joint type not handled by the solver: {type}.",
       "trop_d_instants": "Too many instants to compute ({nombre}). Increase the step or reduce the duration (maximum: {maximum}).",
       "erreur_numerique": "The computation hit a numerical problem: the data are probably out of scale or the configuration is singular ({message}).",
-      "inattendue": "Unexpected error during the computation: {message}"
+      "inattendue": "Unexpected error during the computation: {message}",
+      "balayage_sans_moteur": "Statics over several positions: at least one motor is needed to move the mechanism through its positions. Add a motor (Motor tool, key O) or untick \"Over several positions\"."
     },
     "message": {
       "mouvement_impossible": "Motion impossible beyond t = {t} s: the motor law asks for a position the mechanism cannot reach (end of stroke, limit position). Computation stopped there. To turn the mechanism past a dead point, drive the crank rather than the piston, or run a dynamic study: inertia carries the mechanism through dead points.",

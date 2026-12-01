@@ -85,6 +85,8 @@ class PanneauEtude(QWidget):
 
         self.inertie = QCheckBox()
         disposition.addWidget(self.inertie)
+        self.balayage = QCheckBox()
+        disposition.addWidget(self.balayage)
 
         self.rubrique_pesanteur = QLabel()
         self.rubrique_pesanteur.setProperty("role", "rubrique")
@@ -134,6 +136,7 @@ class PanneauEtude(QWidget):
         self.gy.modifie.connect(lambda v: self._ecrire(lambda: setattr(etude(), "gy", v)))
         self.pesanteur.clicked.connect(lambda etat: self._ecrire(lambda: setattr(etude(), "pesanteur", bool(etat))))
         self.inertie.clicked.connect(lambda etat: self._ecrire(lambda: setattr(etude(), "inertie", bool(etat))))
+        self.balayage.clicked.connect(lambda etat: self._ecrire(lambda: setattr(etude(), "balayage", bool(etat))))
         self.bouton.clicked.connect(self._sur_bouton)
         self.bouton_equilibre.clicked.connect(lambda: self.equilibre.emit())
 
@@ -172,6 +175,8 @@ class PanneauEtude(QWidget):
         self.e_pas.setText(f"{tr('etude.pas')} (s)")
         self.inertie.setText(tr("etude.inertie"))
         self.inertie.setToolTip(tr("etude.inertie_aide"))
+        self.balayage.setText(tr("etude.balayage"))
+        self.balayage.setToolTip(tr("etude.balayage_aide"))
         self.rubrique_pesanteur.setText(tr("etude.pesanteur"))
         self.pesanteur.setText(tr("etude.pesanteur_active"))
         self.bouton_equilibre.setText(tr("etude.equilibre"))
@@ -214,10 +219,12 @@ class PanneauEtude(QWidget):
             composant.setVisible(dynamique)
         self.pesanteur.setChecked(etude.pesanteur)
         self.inertie.setChecked(etude.inertie)
-        temporel = etude.type != "statique"
+        self.balayage.setChecked(etude.balayage)
+        temporel = etude.type != "statique" or etude.balayage
         self.duree.setEnabled(temporel)
         self.pas.setEnabled(temporel)
         self.inertie.setVisible(etude.type == "cinematique")
+        self.balayage.setVisible(etude.type == "statique")
         self.gx.setEnabled(etude.pesanteur)
         self.gy.setEnabled(etude.pesanteur)
         self.description.setText(tr(f"etude.description.{etude.type}"))

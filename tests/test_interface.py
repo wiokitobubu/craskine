@@ -6,6 +6,7 @@ import re
 import time
 
 import numpy as np
+import pyqtgraph as pg
 import pytest
 from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
 from PySide6.QtGui import QImage, QMouseEvent
@@ -477,15 +478,12 @@ def test_etude_cinematique_depuis_la_fenetre(fenetre):
     resultats = doc.resultats
     assert resultats is not None and resultats.nb_instants == 401
     assert f.lecteur.isVisible() and f.lecteur.curseur.maximum() == 400
-    # vue d'ensemble : les six graphiques sont remplis sans rien cocher
-    assert f.courbes.mode == "ensemble"
-    assert f.courbes.series["couples"] == ["moteur/M1/effort"]
-    assert all(f.courbes.series[vue] for vue in ("position", "vitesse", "acceleration", "efforts", "energie"))
-    assert all(len(f.courbes._courbes_ensemble[vue]) == len(f.courbes.series[vue]) for vue in f.courbes.series)
-    # présentation personnalisée : l'effort moteur est tracé d'emblée
-    f.courbes.choisir_mode(1)
-    assert f.courbes.cles_tracees() == ["moteur/M1/effort"]
-    assert len(f.courbes._courbes) == 1
+    # courbes cinématiques tracées d'emblée : position, vitesse et accélération du point qui bouge le plus
+    assert f.courbes.categorie == "cinematique" and f.courbes.bandes == ["longueur", "vitesse", "acceleration"]
+    # les efforts de cette étude (PFD) sont dans la catégorie dynamique
+    f.courbes.choisir_categorie("dynamique")
+    assert [c.cle for c in f.courbes.courbes()][0] == "moteur/M1/effort"
+    f.courbes.choisir_categorie("cinematique")
     assert f.resultats.table.rowCount() == 5  # quatre liaisons et un moteur
     # se déplacer dans le temps met à jour la vue, le tableau et le panneau de propriétés
     doc.selectionner(Ref("liaison", "L2"))
@@ -495,10 +493,11 @@ def test_etude_cinematique_depuis_la_fenetre(fenetre):
     assert float(f.resultats.table.item(1, 3).text()) == pytest.approx(resultats.valeur("liaison/L2/X", 100), rel=1e-4)
     assert doc.pose("S1")[2] == pytest.approx(resultats.valeur("solide/S1/angle", 100))
     # tracer d'autres grandeurs, changer d'abscisse
-    f.courbes.cocher(["point/S3/P1/x", "point/S3/P1/vx"])
-    assert len(f.courbes._courbes) == 2
+    f.courbes.vider()
+    assert f.courbes.ajouter_courbe("point/S3/P1/x") and f.courbes.ajouter_courbe("point/S3/P1/vx")
+    assert not f.courbes.ajouter_courbe("point/S3/P1/x")  # déjà tracée
     f.courbes.definir_abscisse("liaison/L1/angle")
-    x, _ = f.courbes._courbes["point/S3/P1/x"].getData()
+    x, _ = f.courbes.graphes[0].listDataItems()[0].getData()
     assert x[-1] == pytest.approx(math.degrees(resultats.valeur("liaison/L1/angle")))  # affiché en degrés
     f.courbes.definir_abscisse(None)
     # modifier le modèle invalide les résultats
@@ -874,7 +873,7 @@ def test_utilisation_aleatoire_sans_erreur(fenetre, graine, monkeypatch):
         elif tirage < 0.985:
             f.commandes[rng.choice(["ajuster", "zoom_plus", "zoom_moins", "theme_sombre", "montrer_vitesses", "montrer_trajectoires"])].trigger()
         else:
-            f.courbes.choisir_mode(rng.randrange(2))
+            f.courbes.choisir_categorie(rng.choice(["cinematique", "statique", "dynamique"]))
         traiter(3)
         assert not doc.mecanisme.erreurs(), (graine, etape, doc.mecanisme.erreurs())
     QTest.keyClick(vue, Qt.Key_Escape)
@@ -1262,24 +1261,106 @@ def test_liens_entre_fiches(fenetre):
     assert fenetre.cours.fiche == "engrenages"
 
 
-# --------------------------------------------------------------- courbes en tableau de bord
+# ------------------------------------------------------- courbes par catégorie d'étude
 
-def test_courbes_en_tableau_de_bord_puis_personnalisees(fenetre):
+def test_courbes_trois_categories(fenetre):
+    """Cinématique, statique et dynamique : chaque catégorie montre ses derniers résultats réels."""
     f = fenetre
     f.doc.nouveau(B.EXEMPLES["bielle_manivelle"]())
     traiter()
+    courbes = f.courbes
+    # aucune étude encore : chaque catégorie invite à la lancer
+    for categorie in ("cinematique", "statique", "dynamique"):
+        courbes.choisir_categorie(categorie)
+        assert courbes.droite.currentWidget() is courbes.vide and courbes.bouton_lancer.text()
     with f.doc.modification() as m:
-        m.etude.duree, m.etude.pas = 0.3, 0.01
+        m.etude.duree, m.etude.pas = 0.5, 0.01
+    courbes.choisir_categorie("cinematique")
+    courbes.bouton_lancer.click()  # « Lancer l'étude cinématique »
+    assert f.attendre_calcul()
+    traiter(20)
+    assert f.doc.resultats.type_etude == "cinematique" and courbes.categorie == "cinematique"
+    assert set(f.doc.resultats_par_categorie) == {"cinematique", "dynamique"}  # efforts par le PFD
+    courbes.choisir_categorie("statique")
+    assert courbes.droite.currentWidget() is courbes.vide
+    # statique sur plusieurs positions : en fonction de l'angle du moteur
+    with f.doc.modification() as m:
+        m.etude.type, m.etude.balayage = "statique", True
+    calculer(f)
+    assert courbes.categorie == "statique" and not courbes.mode_barres
+    assert courbes.etat.abscisse == "moteur/M1/position" and courbes.bandes[0] == "moment"
+    assert "cinematique" not in f.doc.resultats_par_categorie  # la modification a effacé les anciens résultats
+    # statique dans une seule position : diagramme des réactions
+    with f.doc.modification() as m:
+        m.etude.balayage = False
+    calculer(f)
+    assert courbes.mode_barres and courbes.bandes == ["barres"]
+    assert courbes.choix_diagramme.count() >= 3
+    courbes.choisir_diagramme("XY")
+    barres = [i for i in courbes.graphes[0].items if isinstance(i, pg.BarGraphItem)]
+    assert len(barres) == 2
+    hauteurs = barres[1].opts["height"]
+    assert list(hauteurs) == pytest.approx([f.doc.resultats.valeur(f"liaison/{l}/Y", 0) for l in ("L1", "L2", "L3", "L4")])
+
+
+def test_courbes_reglages_et_exports(fenetre, tmp_path):
+    f = fenetre
+    f.doc.nouveau(B.EXEMPLES["came_poussoir"]())
+    traiter()
+    with f.doc.modification() as m:
+        m.etude.duree, m.etude.pas = 0.5, 0.005
     calculer(f)
     courbes = f.courbes
-    assert courbes.mode == "ensemble"
-    courbes.grab()
-    graphiques = courbes.graphiques_excel()
-    assert {g.titre for g in graphiques} >= {tr("courbes.vue.position"), tr("courbes.vue.vitesse")}
-    courbes.choisir_mode(1)
+    courbes.vider()
+    assert courbes.ajouter_courbe("trajectoire:point/S2/P1")  # trajectoire du galet
+    assert courbes.ajouter_courbe("point/S2/P1/v")
+    assert courbes.bandes == ["trajectoire", "vitesse"]
+    trajectoire = courbes.graphes[0]
+    assert trajectoire.vb.state["aspectLocked"]  # mêmes échelles en x et en y
+    courbe = courbes.courbes()[1]
+    courbes.colorer_courbe(courbe, "#123456")
+    assert courbes.graphes[1].listDataItems()[0].opts["pen"].color().name() == "#123456"
+    courbes.montrer_courbe(courbe, False)
+    assert courbes.bandes == ["trajectoire"]
+    courbes.montrer_courbe(courbe, True)
+    # curseur et repères suivent l'animation
+    f.doc.definir_indice(60)
     traiter()
-    assert courbes.mode == "personnalise"
-    courbes.grab()
-    courbes.choisir_mode(0)
+    ligne = courbes._lignes[1]
+    assert ligne.value() == pytest.approx(f.doc.resultats.temps[60])
+    (point,) = courbes._reperes[1][0].getData()[1]
+    assert point == pytest.approx(1000.0 * f.doc.resultats.valeur("point/S2/P1/v", 60))
+    # déplacer le curseur déplace l'animation
+    ligne.setValue(f.doc.resultats.temps[100])
     traiter()
-    assert courbes.mode == "ensemble"
+    assert f.doc.indice == 100
+    # exports
+    assert courbes.exporter_png(str(tmp_path / "courbes.png"))
+    assert not QImage(str(tmp_path / "courbes.png")).isNull()
+    lignes = courbes.exporter_csv(str(tmp_path / "courbes.csv"))
+    assert lignes == f.doc.resultats.nb_instants
+    entetes = (tmp_path / "courbes.csv").read_text(encoding="utf-8-sig").splitlines()[0].split(";")
+    assert entetes[0] == "t (s)" and len(entetes) == 1 + 3  # x et y du galet, sa vitesse
+    assert courbes.graphiques_excel() and courbes.cles_affichees()
+    courbes.courbes_par_defaut()
+    assert courbes.courbes() and courbes.bandes
+
+
+def test_aucune_donnee_inventee_aux_points_morts(fenetre):
+    """Une valeur indéfinie laisse un trou dans la courbe ; elle n'est jamais remplacée."""
+    from craskine.ui.panneaux.courbes import plage_constante
+
+    assert plage_constante([np.full(10, 6.283185307179586) + np.linspace(0, 1e-14, 10)]) == pytest.approx((5.654866776461628, 6.911503837897545))
+    assert plage_constante([np.linspace(-1e-15, 1e-15, 10)]) == (-1.0, 1.0)
+    assert plage_constante([np.linspace(0, 1, 10)]) is None
+    f = fenetre
+    f.doc.nouveau(B.EXEMPLES["bielle_manivelle"]())
+    traiter()
+    calculer(f)
+    resultats = f.doc.resultats
+    canal = resultats.canaux["point/S3/P1/x"]
+    canal.valeurs[10] = np.nan  # une grandeur indéfinie à un instant
+    f.courbes.vider()
+    f.courbes.ajouter_courbe("point/S3/P1/x")
+    _, y = f.courbes.graphes[0].listDataItems()[0].getData()
+    assert np.isnan(y[10]) and np.all(np.isfinite(np.delete(y, 10)))

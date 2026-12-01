@@ -504,6 +504,7 @@ def _lire_etude(lecteur: _Lecteur, donnees: Dict[str, Any], mecanisme: Mecanisme
             etude.methode = methode
     etude.pesanteur = lecteur.booleen(brut, "pesanteur", "etude", etude.pesanteur)
     etude.inertie = lecteur.booleen(brut, "inertie", "etude", etude.inertie)
+    etude.balayage = lecteur.booleen(brut, "balayage", "etude", etude.balayage)
     gravite = brut.get("gravite")
     if isinstance(gravite, list) and len(gravite) == 2:
         gx, gy = lecteur.vers_nombre(gravite[0]), lecteur.vers_nombre(gravite[1])

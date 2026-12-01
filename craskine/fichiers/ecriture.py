@@ -106,6 +106,7 @@ def mecanisme_vers_dict(mecanisme: Mecanisme, horodatage: Optional[str] = None) 
             "pesanteur": etude.pesanteur,
             "gravite": [etude.gx, etude.gy],
             "inertie": etude.inertie,
+            "balayage": etude.balayage,
             "tolerance": etude.tolerance,
             "precision": etude.precision,
             "methode": etude.methode,

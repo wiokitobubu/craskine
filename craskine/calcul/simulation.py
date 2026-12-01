@@ -43,12 +43,20 @@ def lancer_etude(
 
     debut = time.perf_counter()
     etude = modele.etude
-    if etude.type != "statique" and etude.duree / etude.pas > INSTANTS_MAX:
+    balayage = etude.type == "statique" and etude.balayage
+    if balayage and not modele.moteurs:
+        raise ErreurCalcul("balayage_sans_moteur")
+    if (etude.type != "statique" or balayage) and etude.duree / etude.pas > INSTANTS_MAX:
         raise ErreurCalcul("trop_d_instants", nombre=int(etude.duree / etude.pas), maximum=INSTANTS_MAX)
     try:
         with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
             systeme = SystemeMecanique(modele)
-            if etude.type == "statique":
+            if balayage:
+                # PFS sur chaque position parcourue par les moteurs : c'est l'étude cinématique
+                # sans inertie (quasi-statique), présentée comme une étude statique.
+                resultats = analyse_cinematique(systeme, instants(etude.duree, etude.pas), False, etude.tolerance, progression, annule)
+                resultats.type_etude = "statique"
+            elif etude.type == "statique":
                 resultats = analyse_statique(systeme, 0.0, etude.tolerance)
             else:
                 temps = instants(etude.duree, etude.pas)

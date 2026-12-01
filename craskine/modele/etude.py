@@ -33,6 +33,10 @@ class Etude:
     inertie: bool = True
     """Étude cinématique : vrai = efforts par le PFD, faux = quasi-statique (PFS)."""
 
+    balayage: bool = False
+    """Étude statique : vrai = PFS sur toutes les positions parcourues par les moteurs
+    (de 0 à ``duree``), faux = PFS dans la seule configuration courante."""
+
     tolerance: float = 1e-10
     """Tolérance de fermeture des liaisons (m ou rad)."""
 

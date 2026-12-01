@@ -44,6 +44,10 @@ class Message:
     parametres: Dict[str, object] = field(default_factory=dict)
 
 
+CATEGORIES = ("cinematique", "statique", "dynamique")
+"""Les trois familles de courbes : mouvement, efforts du PFS, efforts du PFD."""
+
+
 @dataclass
 class Resultats:
     type_etude: str
@@ -65,6 +69,23 @@ class Resultats:
     """Intégrateur effectivement utilisé (étude dynamique)."""
     zones_singulieres: List[Tuple[float, float]] = field(default_factory=list)
     """Intervalles de temps passés près d'un point mort (étude cinématique)."""
+    inertie: bool = True
+    """Vrai si les efforts comprennent les effets d'inertie (PFD), faux s'ils viennent du PFS."""
+
+    @property
+    def categories(self) -> Tuple[str, ...]:
+        """Catégories de courbes que ces résultats alimentent (voir ``CATEGORIES``).
+
+        - étude statique (une position ou un balayage) : statique ;
+        - étude cinématique : cinématique, et ses efforts sont dynamiques (PFD,
+          « dynamique inverse ») ou statiques (inertie négligée, PFS) ;
+        - étude dynamique : cinématique et dynamique.
+        """
+        if self.type_etude == "statique":
+            return ("statique",)
+        if self.type_etude == "cinematique":
+            return ("cinematique", "dynamique" if self.inertie else "statique")
+        return ("cinematique", "dynamique")
 
     # ------------------------------------------------------------------ accès
     @property

@@ -368,6 +368,7 @@ def analyse_cinematique(
             progression(0.8 + 0.2 * (i + 1) / len(instants))
 
     resultats = enregistreur.resultats("cinematique")
+    resultats.inertie = inertie
     # Hyperstatisme lu dans une configuration ordinaire : à un point mort, Φq perd un rang.
     reguliers = [rangs[i] for i, c in enumerate(conditionnements) if c <= SEUIL_POINT_MORT]
     resultats.hyperstatisme = systeme.nc - (max(reguliers) if reguliers else max(rangs, default=r))

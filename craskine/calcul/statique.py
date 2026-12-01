@@ -67,6 +67,7 @@ def analyse_statique(
     enregistreur = Enregistreur(systeme, 1)
     enregistreur.noter(t, q, nul, nul, multiplicateurs, J)
     resultats = enregistreur.resultats("statique")
+    resultats.inertie = False
     resultats.mobilite_libre = systeme.n - r
     resultats.hyperstatisme = systeme.nc - r
     resultats.equilibre = equilibre

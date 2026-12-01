@@ -20,7 +20,7 @@ import math
 import os
 from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Any, Iterator, List, Optional, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 from PySide6.QtCore import QObject, Signal
 
@@ -55,6 +55,9 @@ class Document(QObject):
         self.modifie = False
         self.selection: Optional[Ref] = None
         self.resultats: Optional[Resultats] = None
+        self.resultats_par_categorie: Dict[str, Resultats] = {}
+        """Derniers résultats de chaque catégorie de courbes (cinématique, statique, dynamique),
+        tous calculés sur le modèle actuel : vidé à chaque modification."""
         self.indice = 0
         self._passe: List[Mecanisme] = []
         self._futur: List[Mecanisme] = []
@@ -104,6 +107,7 @@ class Document(QObject):
         resultats_perdus = self.resultats is not None
         if selection_perdue:
             self.selection = None
+        self.resultats_par_categorie.clear()
         if resultats_perdus:
             self.resultats = None
             self.indice = 0
@@ -150,6 +154,7 @@ class Document(QObject):
         self._fusion = ""
         self.selection = None
         self.resultats = None
+        self.resultats_par_categorie.clear()
         self.indice = 0
         self.resultats_change.emit()
         self.selection_change.emit()
@@ -238,9 +243,23 @@ class Document(QObject):
     # -------------------------------------------------------------- résultats
     def definir_resultats(self, resultats: Optional[Resultats]) -> None:
         self.resultats = resultats
+        if resultats is None:
+            self.resultats_par_categorie.clear()
+        else:
+            for categorie in resultats.categories:
+                self.resultats_par_categorie[categorie] = resultats
         self.indice = 0
         self.resultats_change.emit()
         self.temps_change.emit(0)
+
+    def montrer_categorie(self, categorie: str) -> bool:
+        """Rend courants les derniers résultats d'une catégorie (sans recalcul) ; faux s'il n'y en a pas."""
+        resultats = self.resultats_par_categorie.get(categorie)
+        if resultats is None:
+            return False
+        if resultats is not self.resultats:
+            self.definir_resultats(resultats)
+        return True
 
     def definir_indice(self, indice: int) -> None:
         if self.resultats is None:
