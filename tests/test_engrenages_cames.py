@@ -5,10 +5,10 @@ import math
 import numpy as np
 import pytest
 
-from sikax.calcul import analyser_topologie, lancer_etude, mobilite_par_jacobienne
-from sikax.modele import LoiMouvement, Mecanisme, bibliotheque as B
-from sikax.modele.liaisons import Came, Engrenage
-from sikax.modele.solide import ID_BATI
+from craskine.calcul import analyser_topologie, lancer_etude, mobilite_par_jacobienne
+from craskine.modele import LoiMouvement, Mecanisme, bibliotheque as B
+from craskine.modele.liaisons import Came, Engrenage
+from craskine.modele.solide import ID_BATI
 
 MODULE = 0.002
 ALPHA = math.radians(20.0)

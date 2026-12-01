@@ -1,10 +1,14 @@
-"""Fabrique ``sikax.png`` et ``sikax.ico`` à partir de ``resources/icons/sikax.svg``.
+"""Fabrique ``craskine.png`` et ``craskine.ico`` à partir du logo officiel ``resources/icons/craskine_logo.png``.
 
     python outils/generer_icone.py
 
-Le fichier .ico contient les tailles 16 à 256 pixels attendues par Windows
-(les petites en bitmap 32 bits, la plus grande en PNG), ce qui donne une
-icône nette dans l'explorateur, la barre des tâches et le titre des fenêtres.
+Le logo est utilisé tel quel : ses proportions et ses couleurs sont
+conservées (il est centré sur un carré transparent, jamais étiré). Le
+fichier .ico contient les tailles 16 à 256 pixels attendues par Windows
+(les petites en bitmap 32 bits, la plus grande en PNG) : icône nette dans
+l'explorateur, la barre des tâches et le titre des fenêtres. Les petites
+tailles sont obtenues par réductions successives de moitié, plus fidèles
+qu'une réduction en une fois.
 """
 
 import struct
@@ -14,20 +18,26 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE))
 
-from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QRectF, Qt  # noqa: E402
+from PySide6.QtCore import QBuffer, QByteArray, QIODevice, Qt  # noqa: E402
 from PySide6.QtGui import QGuiApplication, QImage, QPainter  # noqa: E402
-from PySide6.QtSvg import QSvgRenderer  # noqa: E402
 
 TAILLES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
 
 
-def rendre(rendu: QSvgRenderer, taille: int) -> QImage:
+def reduire(logo: QImage, cote: int) -> QImage:
+    """Logo réduit pour tenir dans un carré ``cote`` × ``cote``, proportions conservées."""
+    image = logo
+    while max(image.width(), image.height()) > 2 * cote:
+        image = image.scaled(image.width() // 2, image.height() // 2, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+    return image.scaled(cote, cote, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+
+
+def rendre(logo: QImage, taille: int) -> QImage:
     image = QImage(taille, taille, QImage.Format_ARGB32)
     image.fill(Qt.transparent)
+    reduit = reduire(logo, taille)
     peintre = QPainter(image)
-    peintre.setRenderHint(QPainter.Antialiasing)
-    peintre.setRenderHint(QPainter.SmoothPixmapTransform)
-    rendu.render(peintre, QRectF(0, 0, taille, taille))
+    peintre.drawImage((taille - reduit.width()) // 2, (taille - reduit.height()) // 2, reduit)
     peintre.end()
     return image
 
@@ -72,12 +82,12 @@ def ecrire_ico(chemin: Path, images) -> None:
 def main() -> None:
     application = QGuiApplication.instance() or QGuiApplication(sys.argv)  # noqa: F841
     dossier = RACINE / "resources" / "icons"
-    rendu = QSvgRenderer(str(dossier / "sikax.svg"))
-    if not rendu.isValid():
-        raise SystemExit("sikax.svg est illisible")
-    rendre(rendu, 256).save(str(dossier / "sikax.png"), "PNG")
-    ecrire_ico(dossier / "sikax.ico", [rendre(rendu, t) for t in TAILLES])
-    print("sikax.png et sikax.ico écrits dans", dossier.relative_to(RACINE))
+    logo = QImage(str(dossier / "craskine_logo.png")).convertToFormat(QImage.Format_ARGB32)
+    if logo.isNull():
+        raise SystemExit("craskine_logo.png est illisible")
+    rendre(logo, 256).save(str(dossier / "craskine.png"), "PNG")
+    ecrire_ico(dossier / "craskine.ico", [rendre(logo, t) for t in TAILLES])
+    print("craskine.png et craskine.ico écrits dans", dossier.relative_to(RACINE))
 
 
 if __name__ == "__main__":

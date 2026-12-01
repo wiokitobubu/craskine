@@ -2,7 +2,7 @@
   "_meta": {
     "langue": "Français",
     "code": "fr",
-    "note": "Langue de référence de Sikax. Les textes entre accolades, comme {nom}, sont remplacés à l'affichage : les conserver tels quels dans les traductions."
+    "note": "Langue de référence de CRASKINE. Les textes entre accolades, comme {nom}, sont remplacés à l'affichage : les conserver tels quels dans les traductions."
   },
 
   "commun": {
@@ -16,7 +16,25 @@
 
   "accueil": {
     "titre": "Un nouveau mécanisme",
-    "texte": "Dessinez un premier solide avec l'outil Solide (touche B), ou ouvrez un mécanisme tout fait par Fichier → Exemples."
+    "texte": "Dessinez un premier solide avec l'outil Solide (touche B), ou ouvrez un mécanisme tout fait par Fichier → Exemples.",
+    "slogan": "Concevoir. Analyser. Simuler.",
+    "prise_en_main": "Prise en main",
+    "demarrer": "Démarrer",
+    "nouveau": "Nouveau projet",
+    "nouveau_detail": "Projet vide avec son bâti",
+    "ouvrir": "Ouvrir un projet",
+    "ouvrir_detail": "Fichier .craskine, .sikax ou .solve",
+    "importer": "Importer un schéma cinématique",
+    "importer_detail": "Photo ou PDF à retracer, avec étalonnage",
+    "recents": "Projets récents",
+    "aucun_recent": "Aucun projet récent",
+    "exemples": "Exemples de mécanismes",
+    "aide": "Aide",
+    "apprentissage": "Apprentissage rapide",
+    "apprentissage_detail": "Tutoriel animé des outils (F1)",
+    "cours": "Fiches de cours",
+    "cours_detail": "Cinématique, statique, dynamique, engrenages… (Maj+F1)",
+    "fermer": "Aller à l'espace de travail (Échap)"
   },
 
   "menu": {
@@ -95,7 +113,7 @@
     "adopter_configuration": "Prendre la position affichée comme configuration initiale",
     "effacer_resultats": "Effacer les résultats",
     "lecture": "Lire / mettre en pause l'animation",
-    "a_propos": "À propos de Sikax",
+    "a_propos": "À propos de CRASKINE",
     "type": {
       "force": "Force",
       "couple": "Couple",
@@ -111,7 +129,7 @@
     "outil_photo": "Déplacer la photo",
     "tutoriel": "&Tutoriel",
     "cours": "&Fiches de cours",
-    "accueil": "Écran de &bienvenue…"
+    "accueil": "&Accueil"
   },
 
   "aide_action": {
@@ -145,8 +163,9 @@
     "outil_came": "Came-poussoir : cliquez le cercle de la came, puis la pointe du poussoir",
     "outil_etalonnage": "Cliquez deux points de la photo dont vous connaissez la distance réelle",
     "outil_photo": "Faites glisser la photo de fond pour l'aligner sur la grille",
-    "tutoriel": "Visite guidée animée des outils de Sikax",
-    "cours": "Fiches de cours : cinématique, statique, dynamique, torseurs, engrenages…"
+    "tutoriel": "Visite guidée animée des outils de CRASKINE",
+    "cours": "Fiches de cours : cinématique, statique, dynamique, torseurs, engrenages…",
+    "accueil": "Page d'accueil : nouveau projet, projets récents, exemples, aide"
   },
 
   "contexte": {
@@ -720,7 +739,7 @@
   },
 
   "fichier": {
-    "filtre": "Projets Sikax (*{ext});;Tous les fichiers (*)",
+    "filtre": "Projets CRASKINE ({motifs});;Tous les fichiers (*)",
     "dialogue": {
       "ouvrir": "Ouvrir un projet",
       "enregistrer": "Enregistrer le projet",
@@ -743,15 +762,15 @@
     "export_impossible": "Impossible d'écrire {nom}.",
     "erreur": {
       "fichier_vide": "Le fichier est vide.",
-      "format_inconnu": "Ce fichier n'est pas un projet Sikax.",
+      "format_inconnu": "Ce fichier n'est pas un projet CRASKINE.",
       "json_invalide": "Le fichier est endommagé : erreur de syntaxe ligne {ligne}, colonne {colonne}.",
       "nombre_non_fini": "Le fichier contient un nombre invalide (NaN ou infini).",
-      "structure_invalide": "Le fichier n'a pas la structure d'un projet Sikax.",
-      "dimension_non_geree": "Ce projet est de dimension {dimension} : cette version de Sikax ne traite que les mécanismes plans.",
+      "structure_invalide": "Le fichier n'a pas la structure d'un projet CRASKINE.",
+      "dimension_non_geree": "Ce projet est de dimension {dimension} : cette version de CRASKINE ne traite que les mécanismes plans.",
       "fichier_invalide": "Le fichier contient {nombre} erreur(s) et n'a pas été ouvert.",
       "fichier_introuvable": "Fichier introuvable : {chemin}",
       "lecture_impossible": "Impossible de lire {chemin} ({message}).",
-      "fichier_trop_gros": "Le fichier est trop volumineux pour être un projet Sikax.",
+      "fichier_trop_gros": "Le fichier est trop volumineux pour être un projet CRASKINE.",
       "encodage_invalide": "L'encodage du fichier n'est pas reconnu.",
       "migration_impossible": "Ce fichier a été écrit dans un format trop ancien (version {version}) pour être converti.",
       "donnees_invalides": "Le projet contient des valeurs invalides et ne peut pas être enregistré ({message}).",
@@ -771,10 +790,10 @@
       "booleen_invalide": "« {champ} » devrait valoir vrai ou faux ({valeur}) ; valeur par défaut utilisée.",
       "section_en_dictionnaire": "section écrite sous forme de dictionnaire, lue normalement.",
       "section_invalide": "cette section n'a pas la forme attendue ; elle est ignorée.",
-      "format_absent": "la marque de format « sikax » est absente ; le fichier est lu malgré tout.",
+      "format_absent": "la marque de format « craskine » est absente ; le fichier est lu malgré tout.",
       "version_invalide": "numéro de version illisible ({valeur}) ; la version courante est supposée.",
       "version_absente": "numéro de version absent ; la version courante est supposée.",
-      "version_plus_recente": "fichier écrit par une version plus récente de Sikax (format {version}, géré : {geree}) ; certaines données peuvent être ignorées.",
+      "version_plus_recente": "fichier écrit par une version plus récente de CRASKINE (format {version}, géré : {geree}) ; certaines données peuvent être ignorées.",
       "unite_inconnue": "unité inconnue « {valeur} » ; unité par défaut utilisée.",
       "valeur_ignoree": "valeur invalide pour « {champ} » ; valeur par défaut utilisée.",
       "type_etude_inconnu": "type d'étude inconnu « {valeur} » ; étude cinématique retenue.",
@@ -837,8 +856,8 @@
   "a_propos": {
     "titre": "À propos de {nom}",
     "version": "Version {version}",
-    "description": "Sikax permet de dessiner le schéma cinématique d'un mécanisme plan, d'en vérifier la mobilité et l'isostatisme, puis d'en calculer la cinématique, la statique et la dynamique.",
-    "credits": "L'organisation du logiciel s'inspire du projet libre OpenMeca (Damien André). Le moteur de calcul, écrit en Python avec NumPy, est propre à Sikax."
+    "description": "CRASKINE permet de dessiner le schéma cinématique d'un mécanisme plan, d'en vérifier la mobilité et l'isostatisme, puis d'en calculer la cinématique, la statique et la dynamique.",
+    "credits": "L'organisation du logiciel s'inspire du projet libre OpenMeca (Damien André). Le moteur de calcul, écrit en Python avec NumPy, est propre à CRASKINE."
   },
 
   "erreur": {
@@ -912,7 +931,7 @@
 
   "detection": {
     "titre": "Détecter les formes de la photo",
-    "explication": "Sikax repère les traits (en orange) et les cercles (bleu : disques, vert : articulations) de la photo. Réglez la sensibilité jusqu'à ce que l'aperçu corresponde au schéma, puis créez les solides : vous pourrez les corriger à la main.",
+    "explication": "CRASKINE repère les traits (en orange) et les cercles (bleu : disques, vert : articulations) de la photo. Réglez la sensibilité jusqu'à ce que l'aperçu corresponde au schéma, puis créez les solides : vous pourrez les corriger à la main.",
     "sensibilite": "Sensibilité",
     "longueur_min": "Longueur minimale d'un trait",
     "barres": "Créer les barres",
@@ -936,8 +955,8 @@
     "fenetre": "Bienvenue dans {nom}",
     "titre": "Bienvenue dans {nom}",
     "version": "Modélisation et simulation de mécanismes plans — version {version}",
-    "question": "Es-tu nouveau sur Sikax ?",
-    "nouveau": "Oui, je découvre Sikax",
+    "question": "Es-tu nouveau sur CRASKINE ?",
+    "nouveau": "Oui, je découvre CRASKINE",
     "nouveau_detail": "Visite guidée animée des outils, en deux minutes",
     "habitue": "J'ai déjà utilisé l'application",
     "habitue_detail": "Aller directement au travail",
@@ -954,7 +973,7 @@
     "terminer": "Terminer",
     "termine_message": "Tutoriel terminé. Pour le revoir : Aide → Tutoriel (F1).",
     "bienvenue": {
-      "titre": "Sikax en trente secondes",
+      "titre": "CRASKINE en trente secondes",
       "puce1": "<b>Dessinez</b> les solides, puis <b>reliez-les</b> par des liaisons.",
       "puce2": "<b>Lancez le calcul</b> : positions, vitesses, efforts et couple moteur.",
       "puce3": "Ce tutoriel se rouvre à tout moment avec <b>F1</b>."
@@ -1027,7 +1046,7 @@
       "titre": "Partir d'une photo de schéma",
       "puce1": "Fichier → <b>Importer une photo de schéma</b>.",
       "puce2": "Cliquez deux points d'une longueur connue et donnez-la : la photo est à l'échelle.",
-      "puce3": "Tracez par-dessus, ou laissez Sikax <b>détecter les formes</b>."
+      "puce3": "Tracez par-dessus, ou laissez CRASKINE <b>détecter les formes</b>."
     },
     "cours": {
       "titre": "Fiches de cours",
@@ -1097,7 +1116,7 @@
   },
 
   "cours": {
-    "introduction": "Les notions de mécanique utiles pour comprendre Sikax. Le bouton « ? » d'une option ouvre la fiche qui l'explique.",
+    "introduction": "Les notions de mécanique utiles pour comprendre CRASKINE. Le bouton « ? » d'une option ouvre la fiche qui l'explique.",
     "fiche": {
       "etudes": "Cinématique, statique, dynamique",
       "moment": "Moment d'une force",
@@ -1110,7 +1129,7 @@
       "isostatisme": "Isostatisme et hyperstatisme",
       "engrenages": "Engrenages",
       "points_morts": "Points morts",
-      "methodes": "Méthodes de calcul de Sikax"
+      "methodes": "Méthodes de calcul de CRASKINE"
     },
     "resume": {
       "etudes": "Ce que calcule chaque étude, et quand la choisir.",
@@ -1124,7 +1143,38 @@
       "isostatisme": "h = Is − Es + m : quand la statique suffit, et quand elle ne suffit pas.",
       "engrenages": "Module, pas, entraxe, rapport de transmission, efforts sur la denture, rendement.",
       "points_morts": "Positions où le moteur n'a plus de prise ; comment les franchir.",
-      "methodes": "Comment Sikax résout les équations : Radau, lagrangien augmenté, points morts."
+      "methodes": "Comment CRASKINE résout les équations : Radau, lagrangien augmenté, points morts."
     }
+  },
+
+  "demarrage": {
+    "debut": "Démarrage…",
+    "passer": "Cliquez ou appuyez sur une touche pour passer",
+    "commencer": "Cliquez ou appuyez sur une touche pour commencer",
+    "preferences": "Lecture des préférences utilisateur",
+    "noyau": "Initialisation du noyau de calcul",
+    "autotest": "Vérification du solveur (auto-test cinématique)",
+    "interface": "Construction de l'espace de travail : menus, outils, panneaux",
+    "exemples": "Chargement des exemples et des fiches de cours",
+    "disposition": "Application de la disposition de l'espace de travail",
+    "pret": "Environnement prêt",
+    "alerte": "Démarrage terminé avec une alerte : {message}"
+  },
+
+  "exemple_detail": {
+    "bielle_manivelle": "Pivots et glissière, moteur à vitesse constante",
+    "quatre_barres": "Mécanisme fermé de mobilité 1",
+    "coulisse_retour_rapide": "Mouvement alternatif à retour rapide",
+    "pendule_simple": "Étude dynamique d'une barre pesante",
+    "double_pendule": "Mouvement chaotique, deux pivots libres",
+    "masse_ressort": "Oscillations amorties sur une glissière",
+    "poutre_deux_appuis": "Étude statique : réactions d'appui",
+    "poutre_bi_articulee": "Hyperstatisme et solution de norme minimale",
+    "parallelogramme_double": "Passage par une position singulière",
+    "came_poussoir": "Contact came-galet, ressort de rappel",
+    "train_engrenages": "Deux étages extérieurs, rendement 0,98",
+    "train_epicycloidal": "Formule de Willis, couronne fixe",
+    "pignon_cremaillere": "Rotation transformée en translation",
+    "bielle_manivelle_guidee": "Extrémité de bielle guidée par un rail (contact ponctuel)"
   }
 }

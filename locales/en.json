@@ -2,7 +2,7 @@
   "_meta": {
     "langue": "English",
     "code": "en",
-    "note": "English translation of Sikax. Text in braces, such as {nom}, is replaced at display time: keep it unchanged."
+    "note": "English translation of CRASKINE. Text in braces, such as {nom}, is replaced at display time: keep it unchanged."
   },
 
   "commun": {
@@ -16,7 +16,25 @@
 
   "accueil": {
     "titre": "A new mechanism",
-    "texte": "Draw a first body with the Body tool (B key), or open a ready-made mechanism from File → Examples."
+    "texte": "Draw a first body with the Body tool (B key), or open a ready-made mechanism from File → Examples.",
+    "slogan": "Design. Analyze. Simulate.",
+    "prise_en_main": "Getting started",
+    "demarrer": "Start",
+    "nouveau": "New project",
+    "nouveau_detail": "Empty project with its frame",
+    "ouvrir": "Open a project",
+    "ouvrir_detail": ".craskine, .sikax or .solve file",
+    "importer": "Import a kinematic diagram",
+    "importer_detail": "Photo or PDF to trace over, with calibration",
+    "recents": "Recent projects",
+    "aucun_recent": "No recent project",
+    "exemples": "Mechanism examples",
+    "aide": "Help",
+    "apprentissage": "Quick learning",
+    "apprentissage_detail": "Animated tour of the tools (F1)",
+    "cours": "Course sheets",
+    "cours_detail": "Kinematics, statics, dynamics, gears… (Shift+F1)",
+    "fermer": "Go to the workspace (Esc)"
   },
 
   "menu": {
@@ -95,7 +113,7 @@
     "adopter_configuration": "Use the Displayed Position as Initial Configuration",
     "effacer_resultats": "Clear Results",
     "lecture": "Play / Pause Animation",
-    "a_propos": "About Sikax",
+    "a_propos": "About CRASKINE",
     "type": {
       "force": "Force",
       "couple": "Torque",
@@ -111,7 +129,7 @@
     "outil_photo": "Move the photo",
     "tutoriel": "&Tutorial",
     "cours": "&Course sheets",
-    "accueil": "&Welcome screen…"
+    "accueil": "&Home"
   },
 
   "aide_action": {
@@ -145,8 +163,9 @@
     "outil_came": "Cam-follower: click the cam circle, then the follower tip",
     "outil_etalonnage": "Click two points of the photo whose real distance you know",
     "outil_photo": "Drag the background photo to align it with the grid",
-    "tutoriel": "Animated guided tour of Sikax's tools",
-    "cours": "Course sheets: kinematics, statics, dynamics, torsors, gears…"
+    "tutoriel": "Animated guided tour of CRASKINE's tools",
+    "cours": "Course sheets: kinematics, statics, dynamics, torsors, gears…",
+    "accueil": "Home page: new project, recent projects, examples, help"
   },
 
   "contexte": {
@@ -720,7 +739,7 @@
   },
 
   "fichier": {
-    "filtre": "Sikax projects (*{ext});;All files (*)",
+    "filtre": "CRASKINE projects ({motifs});;All files (*)",
     "dialogue": {
       "ouvrir": "Open a project",
       "enregistrer": "Save the project",
@@ -743,15 +762,15 @@
     "export_impossible": "Cannot write {nom}.",
     "erreur": {
       "fichier_vide": "The file is empty.",
-      "format_inconnu": "This file is not a Sikax project.",
+      "format_inconnu": "This file is not a CRASKINE project.",
       "json_invalide": "The file is damaged: syntax error at line {ligne}, column {colonne}.",
       "nombre_non_fini": "The file contains an invalid number (NaN or infinity).",
-      "structure_invalide": "The file does not have the structure of a Sikax project.",
-      "dimension_non_geree": "This project has dimension {dimension}: this version of Sikax only handles planar mechanisms.",
+      "structure_invalide": "The file does not have the structure of a CRASKINE project.",
+      "dimension_non_geree": "This project has dimension {dimension}: this version of CRASKINE only handles planar mechanisms.",
       "fichier_invalide": "The file contains {nombre} error(s) and was not opened.",
       "fichier_introuvable": "File not found: {chemin}",
       "lecture_impossible": "Cannot read {chemin} ({message}).",
-      "fichier_trop_gros": "The file is too large to be a Sikax project.",
+      "fichier_trop_gros": "The file is too large to be a CRASKINE project.",
       "encodage_invalide": "The file encoding is not recognised.",
       "migration_impossible": "This file was written in a format too old (version {version}) to be converted.",
       "donnees_invalides": "The project contains invalid values and cannot be saved ({message}).",
@@ -771,10 +790,10 @@
       "booleen_invalide": "“{champ}” should be true or false ({valeur}); default value used.",
       "section_en_dictionnaire": "section written as a dictionary, read normally.",
       "section_invalide": "this section does not have the expected form; it is ignored.",
-      "format_absent": "the “sikax” format marker is missing; the file is read anyway.",
+      "format_absent": "the “craskine” format marker is missing; the file is read anyway.",
       "version_invalide": "unreadable version number ({valeur}); the current version is assumed.",
       "version_absente": "version number missing; the current version is assumed.",
-      "version_plus_recente": "file written by a newer version of Sikax (format {version}, supported: {geree}); some data may be ignored.",
+      "version_plus_recente": "file written by a newer version of CRASKINE (format {version}, supported: {geree}); some data may be ignored.",
       "unite_inconnue": "unknown unit “{valeur}”; default unit used.",
       "valeur_ignoree": "invalid value for “{champ}”; default value used.",
       "type_etude_inconnu": "unknown study type “{valeur}”; kinematic study kept.",
@@ -837,8 +856,8 @@
   "a_propos": {
     "titre": "About {nom}",
     "version": "Version {version}",
-    "description": "Sikax lets you draw the kinematic diagram of a planar mechanism, check its mobility and static determinacy, then compute its kinematics, statics and dynamics.",
-    "credits": "The organisation of the software is inspired by the open-source project OpenMeca (Damien André). The solver, written in Python with NumPy, is Sikax's own."
+    "description": "CRASKINE lets you draw the kinematic diagram of a planar mechanism, check its mobility and static determinacy, then compute its kinematics, statics and dynamics.",
+    "credits": "The organisation of the software is inspired by the open-source project OpenMeca (Damien André). The solver, written in Python with NumPy, is CRASKINE's own."
   },
 
   "erreur": {
@@ -912,7 +931,7 @@
 
   "detection": {
     "titre": "Detect the photo's shapes",
-    "explication": "Sikax finds the lines (orange) and circles (blue: discs, green: joints) of the photo. Tune the sensitivity until the preview matches the diagram, then create the bodies: you can correct them by hand.",
+    "explication": "CRASKINE finds the lines (orange) and circles (blue: discs, green: joints) of the photo. Tune the sensitivity until the preview matches the diagram, then create the bodies: you can correct them by hand.",
     "sensibilite": "Sensitivity",
     "longueur_min": "Minimum line length",
     "barres": "Create bars",
@@ -936,8 +955,8 @@
     "fenetre": "Welcome to {nom}",
     "titre": "Welcome to {nom}",
     "version": "Modelling and simulation of planar mechanisms — version {version}",
-    "question": "Are you new to Sikax?",
-    "nouveau": "Yes, I'm discovering Sikax",
+    "question": "Are you new to CRASKINE?",
+    "nouveau": "Yes, I'm discovering CRASKINE",
     "nouveau_detail": "Animated guided tour of the tools, in two minutes",
     "habitue": "I've used the application before",
     "habitue_detail": "Go straight to work",
@@ -954,7 +973,7 @@
     "terminer": "Finish",
     "termine_message": "Tutorial finished. To see it again: Help → Tutorial (F1).",
     "bienvenue": {
-      "titre": "Sikax in thirty seconds",
+      "titre": "CRASKINE in thirty seconds",
       "puce1": "<b>Draw</b> the bodies, then <b>join them</b> with joints.",
       "puce2": "<b>Run the computation</b>: positions, velocities, forces and motor torque.",
       "puce3": "This tutorial reopens at any time with <b>F1</b>."
@@ -1027,7 +1046,7 @@
       "titre": "Start from a diagram photo",
       "puce1": "File → <b>Import a diagram photo</b>.",
       "puce2": "Click two points of a known length and type it: the photo is at scale.",
-      "puce3": "Trace over it, or let Sikax <b>detect the shapes</b>."
+      "puce3": "Trace over it, or let CRASKINE <b>detect the shapes</b>."
     },
     "cours": {
       "titre": "Course sheets",
@@ -1097,7 +1116,7 @@
   },
 
   "cours": {
-    "introduction": "The mechanics notions behind Sikax. The “?” button next to an option opens the sheet that explains it.",
+    "introduction": "The mechanics notions behind CRASKINE. The “?” button next to an option opens the sheet that explains it.",
     "fiche": {
       "etudes": "Kinematics, statics, dynamics",
       "moment": "Moment of a force",
@@ -1110,7 +1129,7 @@
       "isostatisme": "Isostatism and hyperstatism",
       "engrenages": "Gears",
       "points_morts": "Dead points",
-      "methodes": "How Sikax computes"
+      "methodes": "How CRASKINE computes"
     },
     "resume": {
       "etudes": "What each study computes, and when to choose it.",
@@ -1124,7 +1143,38 @@
       "isostatisme": "h = Is − Es + m: when statics is enough, and when it is not.",
       "engrenages": "Module, pitch, centre distance, transmission ratio, tooth forces, efficiency.",
       "points_morts": "Positions where the motor loses its grip; how to get past them.",
-      "methodes": "How Sikax solves the equations: Radau, augmented Lagrangian, dead points."
+      "methodes": "How CRASKINE solves the equations: Radau, augmented Lagrangian, dead points."
     }
+  },
+
+  "demarrage": {
+    "debut": "Starting…",
+    "passer": "Click or press a key to skip",
+    "commencer": "Click or press a key to start",
+    "preferences": "Reading user preferences",
+    "noyau": "Initialising the computation kernel",
+    "autotest": "Checking the solver (kinematic self-test)",
+    "interface": "Building the workspace: menus, tools, panels",
+    "exemples": "Loading examples and course sheets",
+    "disposition": "Applying the workspace layout",
+    "pret": "Environment ready",
+    "alerte": "Started with a warning: {message}"
+  },
+
+  "exemple_detail": {
+    "bielle_manivelle": "Revolute and slider joints, constant-speed motor",
+    "quatre_barres": "Closed mechanism with one degree of freedom",
+    "coulisse_retour_rapide": "Reciprocating motion with quick return",
+    "pendule_simple": "Dynamic study of a heavy bar",
+    "double_pendule": "Chaotic motion, two free revolute joints",
+    "masse_ressort": "Damped oscillations on a slider",
+    "poutre_deux_appuis": "Static study: support reactions",
+    "poutre_bi_articulee": "Hyperstatic system, minimum-norm solution",
+    "parallelogramme_double": "Passing through a singular position",
+    "came_poussoir": "Cam-roller contact, return spring",
+    "train_engrenages": "Two external stages, efficiency 0.98",
+    "train_epicycloidal": "Willis formula, fixed ring gear",
+    "pignon_cremaillere": "Rotation turned into translation",
+    "bielle_manivelle_guidee": "Rod end guided by a rail (point contact)"
   }
 }

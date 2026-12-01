@@ -2,7 +2,7 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Sikax",
+            "name": "CRASKINE",
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/main.py",
@@ -10,7 +10,7 @@
             "justMyCode": true
         },
         {
-            "name": "Sikax (thème clair)",
+            "name": "CRASKINE (thème clair)",
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/main.py",
@@ -19,11 +19,11 @@
             "justMyCode": true
         },
         {
-            "name": "Sikax (exemple bielle-manivelle)",
+            "name": "CRASKINE (exemple bielle-manivelle)",
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/main.py",
-            "args": ["${workspaceFolder}/resources/exemples/bielle_manivelle.sikax"],
+            "args": ["${workspaceFolder}/resources/exemples/bielle_manivelle.craskine"],
             "console": "integratedTerminal",
             "justMyCode": true
         },

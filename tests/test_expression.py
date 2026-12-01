@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from sikax.util.expression import (
+from craskine.util.expression import (
     ErreurExpression,
     Expression,
     compiler,

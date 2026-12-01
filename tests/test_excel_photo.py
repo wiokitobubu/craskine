@@ -8,13 +8,13 @@ import os
 import numpy as np
 import pytest
 
-from sikax.calcul import lancer_etude
-from sikax.fichiers import ErreurEcriture, depuis_json, vers_json
-from sikax.fichiers import excel
-from sikax.fichiers.excel import Graphique, Textes, exporter_excel
-from sikax.modele import Mecanisme, bibliotheque as B
-from sikax.modele.fond import FondPlan, format_image
-from sikax.physique.unites import Unites
+from craskine.calcul import lancer_etude
+from craskine.fichiers import ErreurEcriture, depuis_json, vers_json
+from craskine.fichiers import excel
+from craskine.fichiers.excel import Graphique, Textes, exporter_excel
+from craskine.modele import Mecanisme, bibliotheque as B
+from craskine.modele.fond import FondPlan, format_image
+from craskine.physique.unites import Unites
 
 openpyxl = pytest.importorskip("openpyxl")
 cv2 = pytest.importorskip("cv2")
@@ -236,7 +236,7 @@ def proche(p, q, tolerance):
 @pytest.mark.parametrize("echelle, photo", [(1.0, False), (1.0, True), (2.5, False), (2.5, True)])
 @pytest.mark.parametrize("sensibilite", [0.2, 0.4, 0.7])
 def test_detection_d_un_schema_de_cours(echelle, photo, sensibilite):
-    from sikax.vision import detecter
+    from craskine.vision import detecter
 
     detection = detecter(schema(echelle, photo), sensibilite, 0.06)
     assert (detection.largeur, detection.hauteur) == (int(600 * echelle), int(400 * echelle))
@@ -262,7 +262,7 @@ def test_detection_d_un_schema_de_cours(echelle, photo, sensibilite):
 
 
 def test_creation_des_solides_a_l_echelle():
-    from sikax.vision import creer_solides, detecter
+    from craskine.vision import creer_solides, detecter
 
     donnees = schema()
     fond = FondPlan(donnees, "png", 600, 400, largeur=0.6)  # 1 mm par pixel
@@ -282,14 +282,14 @@ def test_creation_des_solides_a_l_echelle():
 
 @pytest.mark.parametrize("donnees", [b"", b"\x89PNG\r\n\x1a\n tronque", b"n'importe quoi"])
 def test_image_illisible(donnees):
-    from sikax.vision import detecter
+    from craskine.vision import detecter
 
     with pytest.raises(ValueError):
         detecter(donnees)
 
 
 def test_image_vide_sans_forme():
-    from sikax.vision import detecter
+    from craskine.vision import detecter
 
     detection = detecter(image_png(300, 300))
     assert detection.segments == [] and detection.cercles == []

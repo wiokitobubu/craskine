@@ -1,4 +1,4 @@
-# Théorie : ce que calcule Sikax
+# Théorie : ce que calcule CRASKINE
 
 Notations : repère global direct (x à droite, y vers le haut), angles en radians dans le
 sens trigonométrique, unités SI. Le bâti est le solide 0.
@@ -97,7 +97,7 @@ cyclomatique) est
 γ = L − N + C
 ```
 
-Sikax construit un arbre couvrant depuis le bâti ; chaque liaison hors de l'arbre ferme
+CRASKINE construit un arbre couvrant depuis le bâti ; chaque liaison hors de l'arbre ferme
 une boucle.
 
 ### Fermeture cinématique
@@ -121,7 +121,7 @@ hyperstatisme     h = Ec − rc
 ```
 
 On retrouve la formule statique `h = Is − Es + m`, avec `Is` la somme des inconnues de
-liaison et `Es = d·(N − 1)` ; Sikax affiche les deux écritures. Le rang est calculé par
+liaison et `Es = d·(N − 1)` ; CRASKINE affiche les deux écritures. Le rang est calculé par
 décomposition en valeurs singulières, après mise à l'échelle des longueurs.
 
 ### Dans le plan et dans l'espace
@@ -141,7 +141,7 @@ rotation propre du piston). Ce cas est dans `tests/test_topologie.py`.
 
 ### Moteurs
 
-En ajoutant les contraintes des moteurs à la jacobienne `Φq` du mouvement plan, Sikax
+En ajoutant les contraintes des moteurs à la jacobienne `Φq` du mouvement plan, CRASKINE
 compte les mobilités réellement pilotées et celles qui restent libres. Une étude
 cinématique demande qu'il n'en reste aucune.
 
@@ -175,7 +175,7 @@ statique (PFS à chaque instant).
 **Points morts.** Quand le moteur est sur le piston d'une bielle-manivelle, ou sur le
 balancier d'un quadrilatère, la manivelle passe par des positions où `Φq` est singulière
 (manivelle et bielle alignées). La vitesse de la manivelle y devient indéterminée et une
-résolution directe donnerait des efforts de 10¹⁴ N ou bloquerait le calcul. Sikax :
+résolution directe donnerait des efforts de 10¹⁴ N ou bloquerait le calcul. CRASKINE :
 
 1. **prédit** la position suivante, près d'une singularité (conditionnement de `Φq`
    au-delà de 10³), par extrapolation polynomiale des positions précédentes plutôt
@@ -198,7 +198,7 @@ l'explique et propose de motoriser la manivelle ou de faire une étude dynamique
 
 Les multiplicateurs `λ` sont les inconnues de liaison. L'action des liaisons sur le
 solide *k* est `−Φq_kᵀ·λ` : une force appliquée en G et un moment en G. Pour une liaison
-entre A et B, Sikax en déduit le torseur de **l'action de A sur B**, réduit **au point de
+entre A et B, CRASKINE en déduit le torseur de **l'action de A sur B**, réduit **au point de
 liaison** P (le point porté par B), dans la base globale :
 
 ```text
@@ -224,7 +224,7 @@ Dans la configuration donnée : `Φqᵀ · λ = Q`.
   minimale est retenue, avec un avertissement : sans modèle de déformation, la
   répartition entre liaisons surabondantes n'est pas déterminée.
 - Mobilité non bloquée : le système n'a de solution que si les actions ne travaillent
-  pas dans cette mobilité. Sinon Sikax indique que le mécanisme n'est pas en équilibre.
+  pas dans cette mobilité. Sinon CRASKINE indique que le mécanisme n'est pas en équilibre.
 
 **Position d'équilibre.** Le mécanisme est déplacé dans la direction `N·Nᵀ·Q` (la
 projection des actions sur les mouvements permis, N base du noyau de `Φq`), avec un pas
@@ -250,7 +250,7 @@ q''  = q''p + N·z
 
 Cette forme reste valable quand les équations de liaison sont liées (mécanisme
 hyperstatique) et quand un solide n'a pas de masse, tant que chaque mobilité libre
-entraîne de l'inertie (`Nᵀ·M·N` définie positive, ce que Sikax vérifie avant de lancer).
+entraîne de l'inertie (`Nᵀ·M·N` définie positive, ce que CRASKINE vérifie avant de lancer).
 
 **Intégration.** L'état `y = (q, v)` est intégré par `scipy.integrate.solve_ivp`, avec
 la méthode choisie dans l'étude : **Radau** (implicite, d'ordre 5, par défaut), **BDF**,

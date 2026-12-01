@@ -1,4 +1,4 @@
-# Dépendances d'exécution de Sikax
+# Dépendances d'exécution de CRASKINE
 PySide6-Essentials>=6.6
 numpy>=1.24
 pyqtgraph>=0.13.3

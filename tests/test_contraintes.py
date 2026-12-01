@@ -5,7 +5,7 @@ import math
 import numpy as np
 import pytest
 
-from sikax.calcul.contraintes import (
+from craskine.calcul.contraintes import (
     AngleRelatif,
     Coincidence,
     DistanceConstante,

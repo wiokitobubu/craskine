@@ -1,6 +1,6 @@
-# Format des fichiers `.sikax`
+# Format des fichiers `.craskine`
 
-Un projet Sikax est un document **JSON** encodé en **UTF-8**. Toutes les grandeurs sont en
+Un projet CRASKINE est un document **JSON** encodé en **UTF-8**. Toutes les grandeurs sont en
 unités **SI** (m, rad, kg, s, N, N·m) ; le bloc `unites` ne décrit que l'affichage choisi.
 Le fichier se lit et se corrige dans n'importe quel éditeur de texte.
 
@@ -8,7 +8,7 @@ Le fichier se lit et se corrige dans n'importe quel éditeur de texte.
 
 ```json
 {
-  "format": "sikax",
+  "format": "craskine",
   "version": 2,
   "dimension": 2,
   "meta": { "titre": "Pendule simple", "auteur": "", "description": "" },
@@ -164,7 +164,7 @@ Une photo illisible (base64 invalide, image d'un autre format, valeur hors borne
 
 ## Ce que fait le lecteur
 
-Le code est dans `sikax/fichiers/lecture.py`. Ses principes :
+Le code est dans `craskine/fichiers/lecture.py`. Ses principes :
 
 **Tout signaler.** Le lecteur parcourt le document en entier et consigne chaque anomalie
 avec son emplacement, par exemple :
@@ -214,7 +214,7 @@ répond toujours par un projet cohérent ou par une erreur expliquée.
 L'enregistrement est **atomique** : le texte est écrit dans un fichier temporaire du même
 dossier, synchronisé sur le disque, puis substitué à l'ancien en une opération. Une
 coupure pendant l'écriture ne peut pas laisser un projet tronqué. La version précédente
-est gardée sous `<nom>.sikax.bak`. Un projet contenant une valeur non finie est refusé
+est gardée sous `<nom>.craskine.bak`. Un projet contenant une valeur non finie est refusé
 avant toute écriture.
 
 Les nombres sont écrits avec tous leurs chiffres significatifs : un projet relu est
@@ -222,16 +222,16 @@ exactement égal au projet enregistré, sans perte d'arrondi.
 
 ## Versions du format
 
-`version` augmente à chaque changement incompatible. `sikax/fichiers/migrations.py`
+`version` augmente à chaque changement incompatible. `craskine/fichiers/migrations.py`
 contient une fonction par passage de version ; elles s'enchaînent à la lecture. Un
 fichier plus récent que l'application est lu au mieux, avec un avertissement.
 
-| Version | Sikax | Changements |
+| Version | CRASKINE | Changements |
 |---|---|---|
 | 1 | 1.0 | format initial |
 | 2 | 2.0 | `cercles` des solides, liaisons `engrenage` et `came`, `etude.methode`, `fond` |
 
 La version 2 n'ajoute que des éléments facultatifs : un fichier de version 1 s'ouvre tel
-quel dans Sikax 2 (intégrateur par défaut : Radau) et s'enregistre ensuite en version 2.
-Dans l'autre sens, Sikax 1.0 signale ce qu'il ne connaît pas : un projet avec engrenages
+quel dans CRASKINE 2 (intégrateur par défaut : Radau) et s'enregistre ensuite en version 2.
+Dans l'autre sens, CRASKINE 1.0 signale ce qu'il ne connaît pas : un projet avec engrenages
 ou cames ne s'y ouvre qu'en mode tolérant, sans ces liaisons.

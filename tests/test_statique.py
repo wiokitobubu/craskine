@@ -5,7 +5,7 @@ import math
 import numpy as np
 import pytest
 
-from sikax.calcul import (
+from craskine.calcul import (
     ErreurCalcul,
     SystemeMecanique,
     analyse_statique,
@@ -13,9 +13,9 @@ from sikax.calcul import (
     rechercher_equilibre,
     regler_liaison,
 )
-from sikax.modele import LoiMouvement, Mecanisme, bibliotheque as B
-from sikax.modele.solide import ID_BATI
-from sikax.physique import Torseur
+from craskine.modele import LoiMouvement, Mecanisme, bibliotheque as B
+from craskine.modele.solide import ID_BATI
+from craskine.physique import Torseur
 
 
 def test_poutre_sur_deux_appuis():

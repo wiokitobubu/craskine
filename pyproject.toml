@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sikax"
+name = "craskine"
 dynamic = ["version"]
 description = "Modélisation, validation et simulation de mécanismes plans"
 readme = "README.md"
@@ -21,13 +21,13 @@ dependencies = [
 dev = ["pytest>=7.4", "pyinstaller>=6.6"]
 
 [project.gui-scripts]
-sikax = "sikax.application:lancer"
+craskine = "craskine.application:lancer"
 
 [tool.setuptools]
-packages = { find = { include = ["sikax*"] } }
+packages = { find = { include = ["craskine*"] } }
 
 [tool.setuptools.dynamic]
-version = { attr = "sikax.__version__" }
+version = { attr = "craskine.__version__" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -7,13 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from sikax.fichiers import lecture
-from sikax.i18n import Traducteur, tr, traducteur
-from sikax.i18n.traducteur import aplatir
-from sikax.modele.catalogue_spatial import CATALOGUE
-from sikax.modele.etude import TYPES_ETUDE
-from sikax.modele.liaisons import TYPES_LIAISON
-from sikax.modele.lois import LOIS
+from craskine.fichiers import lecture
+from craskine.i18n import Traducteur, tr, traducteur
+from craskine.i18n.traducteur import aplatir
+from craskine.modele.catalogue_spatial import CATALOGUE
+from craskine.modele.etude import TYPES_ETUDE
+from craskine.modele.liaisons import TYPES_LIAISON
+from craskine.modele.lois import LOIS
 
 RACINE = Path(__file__).resolve().parent.parent
 LOCALES = RACINE / "locales"
@@ -60,7 +60,7 @@ def test_textes_formatables():
 
 def _cles_du_code():
     litterales, familles = set(), set()
-    for fichier in (RACINE / "sikax").rglob("*.py"):
+    for fichier in (RACINE / "craskine").rglob("*.py"):
         source = fichier.read_text(encoding="utf-8")
         for m in re.finditer(r'(?:\btr|\.existe|\.signaler)\(\s*(f?)"([^"]+)"', source):
             cle = m.group(2)
@@ -96,12 +96,12 @@ def test_familles_de_cles_dynamiques_completes():
 def test_codes_d_erreur_tous_traduits():
     """Tout code émis par le lecteur de fichiers, le modèle et le calcul a son message."""
     sources = {
-        "fichier.diag": (RACINE / "sikax" / "fichiers" / "lecture.py", r'rapport\.(?:erreur|avertissement|info)\(\s*"(\w+)"'),
-        "calcul.message": (RACINE / "sikax" / "calcul", r'ajouter_message\(\s*"\w+",\s*"(\w+)"'),
-        "calcul.erreur": (RACINE / "sikax", r'ErreurCalcul\(\s*"(\w+)"'),
-        "fichier.erreur": (RACINE / "sikax" / "fichiers", r'Erreur(?:Lecture|Ecriture)\(\s*"(\w+)"'),
-        "modele.probleme": (RACINE / "sikax" / "modele" / "mecanisme.py", r'signaler\(\s*"(\w+)"'),
-        "topologie.avertissement": (RACINE / "sikax" / "calcul" / "topologie.py", r'avertissements\.append\(\("(\w+)"'),
+        "fichier.diag": (RACINE / "craskine" / "fichiers" / "lecture.py", r'rapport\.(?:erreur|avertissement|info)\(\s*"(\w+)"'),
+        "calcul.message": (RACINE / "craskine" / "calcul", r'ajouter_message\(\s*"\w+",\s*"(\w+)"'),
+        "calcul.erreur": (RACINE / "craskine", r'ErreurCalcul\(\s*"(\w+)"'),
+        "fichier.erreur": (RACINE / "craskine" / "fichiers", r'Erreur(?:Lecture|Ecriture)\(\s*"(\w+)"'),
+        "modele.probleme": (RACINE / "craskine" / "modele" / "mecanisme.py", r'signaler\(\s*"(\w+)"'),
+        "topologie.avertissement": (RACINE / "craskine" / "calcul" / "topologie.py", r'avertissements\.append\(\("(\w+)"'),
     }
     manquantes = []
     for prefixe, (chemin, motif) in sources.items():
@@ -156,10 +156,10 @@ def test_erreurs_et_messages_de_calcul_mis_en_phrases():
     """Chaque erreur ou message réellement produit par le moteur donne une phrase complète."""
     import math
 
-    from sikax.calcul import ErreurCalcul, lancer_etude, regler_liaison
-    from sikax.i18n import texte_erreur_calcul, texte_message_calcul
-    from sikax.modele import LoiMouvement, Mecanisme, bibliotheque as B
-    from sikax.modele.solide import ID_BATI
+    from craskine.calcul import ErreurCalcul, lancer_etude, regler_liaison
+    from craskine.i18n import texte_erreur_calcul, texte_message_calcul
+    from craskine.modele import LoiMouvement, Mecanisme, bibliotheque as B
+    from craskine.modele.solide import ID_BATI
 
     def sans_solide():
         return Mecanisme()

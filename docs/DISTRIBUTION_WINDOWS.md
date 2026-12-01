@@ -4,8 +4,8 @@ Objectif : un **dossier d'application** que l'on copie ou que l'on installe, et 
 fonctionne sur un poste sans Python.
 
 ```text
-dist\Sikax\
-├── Sikax.exe            le programme : icône et numéro de version intégrés
+dist\CRASKINE\
+├── CRASKINE.exe            le programme : icône et numéro de version intégrés
 ├── runtime\             ses dépendances
 │   ├── python312.dll
 │   ├── PySide6\         Qt6Core.dll, Qt6Gui.dll, Qt6Widgets.dll, plugins\…
@@ -15,9 +15,9 @@ dist\Sikax\
 │   ├── fr.json
 │   └── en.json
 └── resources\
-    ├── icons\           sikax.ico, sikax.png…
+    ├── icons\           craskine.ico, craskine.png…
     ├── themes\          style.qss, clair.json, sombre.json
-    └── exemples\        *.sikax
+    └── exemples\        *.craskine
 ```
 
 `locales\` et `resources\` sont de vrais dossiers, à côté de l'exécutable : on peut y
@@ -35,11 +35,11 @@ Le script `packaging\build_windows.ps1` :
 
 1. crée un environnement isolé `.venv-build` et y installe `requirements-dev.txt` ;
 2. lance la suite de tests ;
-3. lance PyInstaller avec `packaging\sikax.spec` ;
-4. **contrôle le résultat** en exécutant `dist\Sikax\Sikax.exe --autotest`, qui vérifie
+3. lance PyInstaller avec `packaging\craskine.spec` ;
+4. **contrôle le résultat** en exécutant `dist\CRASKINE\CRASKINE.exe --autotest`, qui vérifie
    sans rien afficher que les langues, les thèmes et les exemples sont trouvés, que
    chaque exemple se calcule et que la fenêtre se construit ;
-5. produit `dist\Sikax-<version>-windows.zip`.
+5. produit `dist\CRASKINE-<version>-windows.zip`.
 
 Options : `-SansTests`, `-Installateur`, `-Python <chemin>`.
 
@@ -49,20 +49,20 @@ Options : `-SansTests`, `-Installateur`, `-Python <chemin>`.
 python -m venv .venv-build
 .venv-build\Scripts\activate
 pip install -r requirements-dev.txt
-pyinstaller packaging\sikax.spec --noconfirm --clean
-dist\Sikax\Sikax.exe
+pyinstaller packaging\craskine.spec --noconfirm --clean
+dist\CRASKINE\CRASKINE.exe
 ```
 
 Toujours fabriquer depuis un environnement qui ne contient **que** les dépendances de
-Sikax : PyInstaller embarque ce qu'il trouve, et un environnement chargé (matplotlib,
+CRASKINE : PyInstaller embarque ce qu'il trouve, et un environnement chargé (matplotlib,
 pandas, PyTorch…) donnerait une distribution de plusieurs centaines de mégaoctets.
 Depuis la version 2, les dépendances comprennent SciPy (intégrateurs de la dynamique),
 openpyxl (export Excel) et OpenCV sans interface (`opencv-python-headless`, détection des
 formes d'une photo) : la distribution est donc plus lourde qu'en version 1.
 
-## La recette `sikax.spec`
+## La recette `craskine.spec`
 
-Un fichier `.spec` est un script Python lu par PyInstaller. Celui de Sikax fait quatre
+Un fichier `.spec` est un script Python lu par PyInstaller. Celui de CRASKINE fait quatre
 choses.
 
 **Mode dossier.** `EXE(..., exclude_binaries=True)` suivi de `COLLECT(...)` : les
@@ -71,21 +71,21 @@ de `--onefile`, rien n'est décompressé dans un dossier temporaire à chaque la
 le démarrage est immédiat et les antivirus ne s'alarment pas.
 
 **Application graphique.** `console=False` : pas de fenêtre de terminal.
-`icon=resources/icons/sikax.ico` : l'icône de l'exécutable (16 à 256 pixels).
+`icon=resources/icons/craskine.ico` : l'icône de l'exécutable (16 à 256 pixels).
 `version=...` : le bloc affiché dans *Propriétés → Détails*, généré depuis
-`sikax.__version__`.
+`craskine.__version__`.
 
 **Disposition.** La variable `DISPOSITION` en tête du fichier :
 
 | Valeur | Résultat |
 |---|---|
-| `"rangee"` (par défaut) | les DLL et modules vont dans `runtime\` ; la racine ne contient que `Sikax.exe`, `locales\` et `resources\` |
-| `"plate"` | les DLL et modules sont posés directement à côté de `Sikax.exe`, comme le faisaient les anciennes versions de PyInstaller |
+| `"rangee"` (par défaut) | les DLL et modules vont dans `runtime\` ; la racine ne contient que `CRASKINE.exe`, `locales\` et `resources\` |
+| `"plate"` | les DLL et modules sont posés directement à côté de `CRASKINE.exe`, comme le faisaient les anciennes versions de PyInstaller |
 
 **Données.** Après `COLLECT`, la recette copie `locales/` et `resources/` à côté de
 l'exécutable. Ils ne sont pas passés par `datas=` pour rester visibles et modifiables.
 
-La liste `EXCLUS` écarte les paquets étrangers à Sikax (tkinter, matplotlib, pandas…) au
+La liste `EXCLUS` écarte les paquets étrangers à CRASKINE (tkinter, matplotlib, pandas…) au
 cas où l'environnement de fabrication ne serait pas neuf. SciPy n'y figure plus ; ses
 intégrateurs, choisis par leur nom à l'exécution, sont déclarés dans `hiddenimports`. Aucun module de PySide6 n'y
 figure : pyqtgraph en importe plusieurs, qui varient selon sa version, et un seul module
@@ -93,14 +93,14 @@ manquant empêche l'application de démarrer.
 
 ### Comment le programme retrouve ses fichiers
 
-`sikax/chemins.py` cherche `locales` et `resources` :
+`craskine/chemins.py` cherche `locales` et `resources` :
 
-1. dans le dossier désigné par la variable d'environnement `SIKAX_RESSOURCES`, si elle existe ;
+1. dans le dossier désigné par la variable d'environnement `CRASKINE_RESSOURCES`, si elle existe ;
 2. à côté de l'exécutable (`sys.executable`) quand l'application est figée ;
 3. dans le dossier interne de PyInstaller (`sys._MEIPASS`) ;
 4. à la racine du projet, en développement.
 
-Le même code fonctionne donc depuis VS Code et depuis `Sikax.exe`. Si le dossier des
+Le même code fonctionne donc depuis VS Code et depuis `CRASKINE.exe`. Si le dossier des
 thèmes manque, l'application démarre avec ses couleurs par défaut.
 
 ## Installateur (facultatif)
@@ -111,10 +111,10 @@ Avec [Inno Setup 6](https://jrsoftware.org/isinfo.php) installé :
 packaging\build_windows.bat -Installateur
 ```
 
-produit `dist\Sikax-<version>-setup.exe` : installation dans *Program Files* ou dans le
+produit `dist\CRASKINE-<version>-setup.exe` : installation dans *Program Files* ou dans le
 profil de l'utilisateur, raccourcis, désinstallation, et association des fichiers
-`.sikax` (un double-clic sur un projet l'ouvre dans Sikax). La recette est
-`packaging\sikax.iss`.
+`.craskine` (un double-clic sur un projet l'ouvre dans CRASKINE). La recette est
+`packaging\craskine.iss`.
 
 ## Sans poste Windows
 
@@ -145,15 +145,15 @@ poste Windows. L'étape 4 du script est là pour cela : elle échoue clairement 
 chose manque.
 
 La disposition `"plate"` est réservée à Windows. Sur un disque insensible à la casse où
-l'exécutable s'appelle `Sikax` sans extension (macOS), il entre en conflit avec le paquet
-Python `sikax` ; la recette refuse donc cette combinaison.
+l'exécutable s'appelle `CRASKINE` sans extension (macOS), il entre en conflit avec le paquet
+Python `craskine` ; la recette refuse donc cette combinaison.
 
 ## En cas de problème
 
 | Symptôme | Piste |
 |---|---|
-| Rien ne se passe au lancement | Dans `sikax.spec`, passer `console=True`, refabriquer et lancer depuis un terminal pour lire l'erreur. Le journal est aussi dans `%LOCALAPPDATA%\Sikax\sikax.log`. |
+| Rien ne se passe au lancement | Dans `craskine.spec`, passer `console=True`, refabriquer et lancer depuis un terminal pour lire l'erreur. Le journal est aussi dans `%LOCALAPPDATA%\CRASKINE\craskine.log`. |
 | « Qt platform plugin "windows" » introuvable | Le dossier `runtime\PySide6\plugins\platforms` manque : refabriquer avec `--clean` depuis un environnement neuf. |
-| Interface en anglais ou sans style | `locales\` ou `resources\themes\` n'est pas à côté de `Sikax.exe`. |
+| Interface en anglais ou sans style | `locales\` ou `resources\themes\` n'est pas à côté de `CRASKINE.exe`. |
 | Distribution énorme | L'environnement de fabrication contient d'autres paquets : repartir de `.venv-build`. |
 | Antivirus qui bloque l'exécutable | Fréquent pour un `.exe` non signé ; signer l'exécutable (`signtool`) règle le problème pour une diffusion large. |

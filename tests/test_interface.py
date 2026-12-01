@@ -10,23 +10,23 @@ import pytest
 from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
 from PySide6.QtGui import QImage, QMouseEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QComboBox, QToolBar
+from PySide6.QtWidgets import QApplication, QComboBox, QPushButton, QToolBar
 from openpyxl import load_workbook
 
-from sikax.application import creer_application, detruire_fenetre
-from sikax.calcul import residu_de_fermeture
-from sikax.chemins import dossier_exemples
-from sikax.fichiers import ErreurLecture, charger, depuis_json, vers_json
-from sikax.i18n import tr, traducteur
-from sikax.modele import LoiMouvement, Mecanisme, bibliotheque as B
-from sikax.modele.liaisons import Glissiere, Pivot
-from sikax.i18n import texte_diagnostic
-from sikax.ui.dialogues.diagnostics import DialogueDiagnostics
-from sikax.ui.document import Document, Ref
-from sikax.ui.fenetre_principale import FenetrePrincipale
-from sikax.ui.theme import PALETTES, theme
-from sikax.ui.theme.gestionnaire import charger_palette, feuille_de_style
-from sikax.ui.widgets.champs import ChampNombre
+from craskine.application import creer_application, detruire_fenetre
+from craskine.calcul import residu_de_fermeture
+from craskine.chemins import dossier_exemples
+from craskine.fichiers import ErreurLecture, charger, depuis_json, vers_json
+from craskine.i18n import tr, traducteur
+from craskine.modele import LoiMouvement, Mecanisme, bibliotheque as B
+from craskine.modele.liaisons import Glissiere, Pivot
+from craskine.i18n import texte_diagnostic
+from craskine.ui.dialogues.diagnostics import DialogueDiagnostics
+from craskine.ui.document import Document, Ref
+from craskine.ui.fenetre_principale import FenetrePrincipale
+from craskine.ui.theme import PALETTES, theme
+from craskine.ui.theme.gestionnaire import charger_palette, feuille_de_style
+from craskine.ui.widgets.champs import ChampNombre
 
 
 @pytest.fixture(scope="session")
@@ -602,10 +602,10 @@ def test_lecture_animee(fenetre):
 @pytest.mark.parametrize("nom", list(B.EXEMPLES))
 def test_chaque_exemple_s_ouvre_et_se_calcule(fenetre, nom):
     f, doc = fenetre, fenetre.doc
-    assert f.ouvrir_exemple(str(dossier_exemples() / f"{nom}.sikax"))
+    assert f.ouvrir_exemple(str(dossier_exemples() / f"{nom}.craskine"))
     traiter()
     assert doc.chemin is None and not doc.modifie  # ouvert comme nouveau projet
-    assert doc.mecanisme == B.EXEMPLES[nom]() or doc.mecanisme.auteur == "Sikax"
+    assert doc.mecanisme == B.EXEMPLES[nom]() or doc.mecanisme.auteur == "CRASKINE"
     calculer(f)
     assert doc.resultats is not None and doc.resultats.complet, f.journal.textes()[-1]
     for cle in ("reactions", "vitesses", "trajectoires"):
@@ -623,35 +623,35 @@ def test_enregistrer_puis_rouvrir(fenetre, tmp_path):
     doc.nouveau(B.quatre_barres())
     with doc.modification() as m:
         m.titre = "Essai d'enregistrement"
-    chemin = tmp_path / "essai.sikax"
+    chemin = tmp_path / "essai.craskine"
     assert f._ecrire(str(chemin)) and not doc.modifie and doc.chemin == str(chemin)
-    assert "essai.sikax" in f.windowTitle() and "•" not in f.windowTitle()
+    assert "essai.craskine" in f.windowTitle() and "•" not in f.windowTitle()
     with doc.modification() as m:
         m.solides["S1"].nom = "Modifiée"
     assert "•" in f.windowTitle()
-    assert f.enregistrer() and (tmp_path / "essai.sikax.bak").exists()
+    assert f.enregistrer() and (tmp_path / "essai.craskine.bak").exists()
     sauvegarde = doc.mecanisme.copie()
     doc.nouveau()
     assert f.ouvrir(str(chemin))
     assert doc.mecanisme == sauvegarde and doc.chemin == str(chemin) and not doc.modifie
-    assert f.journal.textes()[-1].endswith("essai.sikax ouvert.")
+    assert f.journal.textes()[-1].endswith("essai.craskine ouvert.")
 
 
 def test_ouverture_d_un_fichier_illisible(fenetre, tmp_path, monkeypatch):
     f, doc = fenetre, fenetre.doc
     messages = []
-    monkeypatch.setattr("sikax.ui.fenetre_principale.QMessageBox.critical", lambda *a: messages.append(a[2]))
+    monkeypatch.setattr("craskine.ui.fenetre_principale.QMessageBox.critical", lambda *a: messages.append(a[2]))
     doc.nouveau(B.pendule_simple())
     avant = doc.mecanisme.copie()
-    casse = tmp_path / "casse.sikax"
-    casse.write_text('{"format": "sikax", "solides": [', encoding="utf-8")
+    casse = tmp_path / "casse.craskine"
+    casse.write_text('{"format": "craskine", "solides": [', encoding="utf-8")
     assert not f.ouvrir(str(casse))
     assert "erreur de syntaxe ligne 1" in messages[-1]
-    autre = tmp_path / "image.sikax"
+    autre = tmp_path / "image.craskine"
     autre.write_bytes(b"\x89PNG\r\n\x1a\n" + bytes(200))
     assert not f.ouvrir(str(autre))
     assert messages[-1] == tr("fichier.erreur.format_inconnu")
-    assert not f.ouvrir(str(tmp_path / "absent.sikax"))
+    assert not f.ouvrir(str(tmp_path / "absent.craskine"))
     assert doc.mecanisme == avant  # le projet ouvert n'a pas été touché
 
 
@@ -660,11 +660,11 @@ def test_ouverture_tolerante_apres_compte_rendu(fenetre, tmp_path, monkeypatch):
     donnees = json.loads(vers_json(B.bielle_manivelle()))
     donnees["liaisons"][1]["type"] = "cardan"
     donnees["liaisons"][2]["point_b"] = "P42"
-    chemin = tmp_path / "partiel.sikax"
+    chemin = tmp_path / "partiel.craskine"
     chemin.write_text(json.dumps(donnees), encoding="utf-8")
     with pytest.raises(ErreurLecture) as info:
         charger(str(chemin))
-    dialogue = DialogueDiagnostics(info.value.rapport, "partiel.sikax", proposer_ouverture=True)
+    dialogue = DialogueDiagnostics(info.value.rapport, "partiel.craskine", proposer_ouverture=True)
     textes = [texte_diagnostic(d) for d in info.value.rapport.erreurs]
     assert textes[0].startswith("liaisons[1] (L2) : type de liaison inconnu « cardan »")
     assert "le point « P42 » n'existe pas dans le solide « S3 »" in textes[1]
@@ -905,7 +905,7 @@ def test_les_onglets_suivent_le_travail_en_cours(fenetre):
 
 def test_theme_sombre_par_defaut(application):
     """Sans réglage enregistré ni option, l'application démarre en thème sombre."""
-    from sikax.ui.theme import THEME_PAR_DEFAUT, GestionnaireTheme
+    from craskine.ui.theme import THEME_PAR_DEFAUT, GestionnaireTheme
 
     assert THEME_PAR_DEFAUT == "sombre"
     neuf = GestionnaireTheme()
@@ -1082,8 +1082,8 @@ def test_photo_enregistree_avec_le_projet(fenetre, tmp_path):
     f, doc = fenetre, fenetre.doc
     _png_schema(tmp_path / "schema.png")
     assert f.importer_photo(str(tmp_path / "schema.png"))
-    assert f._ecrire(str(tmp_path / "projet.sikax"))
-    relu = charger(str(tmp_path / "projet.sikax")).mecanisme
+    assert f._ecrire(str(tmp_path / "projet.craskine"))
+    relu = charger(str(tmp_path / "projet.craskine")).mecanisme
     assert relu.fond is not None and relu.fond.donnees == doc.mecanisme.fond.donnees
 
 
@@ -1097,7 +1097,7 @@ def test_importer_une_image_illisible(fenetre, tmp_path):
 def test_detection_des_formes_depuis_la_fenetre(fenetre, tmp_path, monkeypatch):
     pytest.importorskip("cv2")
     from PySide6.QtWidgets import QDialog
-    from sikax.ui.dialogues import detection as dialogue_detection
+    from craskine.ui.dialogues import detection as dialogue_detection
 
     f, doc = fenetre, fenetre.doc
     _png_schema(tmp_path / "schema.png")
@@ -1120,7 +1120,7 @@ def test_detection_des_formes_depuis_la_fenetre(fenetre, tmp_path, monkeypatch):
 # ------------------------------------------------------------- accueil et tutoriel
 
 def test_tutoriel_complet(fenetre):
-    from sikax.ui.tutoriel.etapes import ETAPES
+    from craskine.ui.tutoriel.etapes import ETAPES
 
     f = fenetre
     superposition = f.tutoriel()
@@ -1164,28 +1164,60 @@ def test_tutoriel_echap_et_clics_bloques(fenetre):
     traiter()
 
 
-@pytest.mark.parametrize("choix", ["nouveau", "habitue"])
-def test_fenetre_d_accueil(fenetre, monkeypatch, choix):
-    from sikax.ui.tutoriel.accueil import DialogueAccueil
-
-    def repondre(dialogue):
-        (dialogue.bouton_nouveau if choix == "nouveau" else dialogue.bouton_habitue).click()
-        return 1
-
-    monkeypatch.setattr(DialogueAccueil, "exec", repondre)
-    assert fenetre.accueillir() == choix
+@pytest.mark.parametrize("choix", ["tutoriel", "travailler"])
+def test_page_d_accueil_question_de_bienvenue(fenetre, choix):
+    """La page d'accueil de CRASKINE pose la question de bienvenue de Sikax."""
+    f = fenetre
+    f.accueillir()
     traiter()
-    assert (fenetre._tutoriel is not None) == (choix == "nouveau")
-    if fenetre._tutoriel is not None:
-        fenetre._tutoriel.fermer()
+    page = f.page_accueil
+    assert page.isVisible() and page.geometry() == f.rect()
+    bouton = page.findChild(QPushButton, f"accueil_{choix}")
+    bouton.click()
+    traiter()
+    assert not page.isVisible()
+    assert (f._tutoriel is not None) == (choix == "tutoriel")
+    if f._tutoriel is not None:
+        f._tutoriel.fermer()
         traiter()
+
+
+def test_page_d_accueil_exemples_et_recents(fenetre, tmp_path, monkeypatch):
+    f = fenetre
+    chemin = tmp_path / "essai.craskine"
+    f.doc.nouveau(B.quatre_barres())
+    assert f._ecrire(str(chemin))
+    monkeypatch.setattr(f, "recents", lambda: [str(chemin)])  # fenêtre de test : pas de réglages enregistrés
+    f.accueillir()
+    traiter()
+    page = f.page_accueil
+    titres = [b.titre.text() for b in page.boutons]
+    assert "essai.craskine" in titres  # projet récent
+    assert tr("exemple.came_poussoir") in titres and tr("exemple.train_engrenages") in titres
+    exemple = next(b for b in page.boutons if b.titre.text() == tr("exemple.came_poussoir"))
+    exemple.click()
+    traiter()
+    assert not page.isVisible() and any(l.type == "came" for l in f.doc.mecanisme.liaisons.values())
+    f.accueillir()
+    QTest.keyClick(page, Qt.Key_Escape)
+    traiter()
+    assert not page.isVisible()
+
+
+def test_logo_dans_la_barre_superieure(fenetre):
+    from craskine.ui.accueil import BandeauMarque
+
+    bandeau = fenetre.findChild(BandeauMarque)
+    assert bandeau is not None and bandeau.isVisible() and bandeau.y() < fenetre.barre_menus.y()
+    assert not bandeau.logo.pixmap().isNull() and bandeau.nom.text() == "CRASKINE"
+    assert not fenetre.windowIcon().isNull()
 
 
 # ------------------------------------------------------------------ aide et cours
 
 def test_boutons_d_aide_ouvrent_la_bonne_fiche(fenetre):
     from PySide6.QtWidgets import QToolButton
-    from sikax.ui.panneaux.cours import FICHES
+    from craskine.ui.panneaux.cours import FICHES
 
     f = fenetre
     f.doc.nouveau(B.EXEMPLES["train_engrenages"]())
@@ -1210,7 +1242,7 @@ def test_boutons_d_aide_ouvrent_la_bonne_fiche(fenetre):
 
 @pytest.mark.parametrize("langue", ["fr", "en"])
 def test_chaque_fiche_de_cours_s_affiche(fenetre, langue):
-    from sikax.ui.panneaux.cours import FICHES, fichier_de_fiche
+    from craskine.ui.panneaux.cours import FICHES, fichier_de_fiche
 
     traducteur.charger(langue)
     for fiche in FICHES:

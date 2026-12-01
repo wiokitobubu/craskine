@@ -8,8 +8,8 @@ import string
 
 import pytest
 
-from sikax.calcul import ErreurCalcul, lancer_etude, residu_de_fermeture
-from sikax.fichiers import (
+from craskine.calcul import ErreurCalcul, lancer_etude, residu_de_fermeture
+from craskine.fichiers import (
     ErreurEcriture,
     ErreurLecture,
     charger,
@@ -19,11 +19,11 @@ from sikax.fichiers import (
     mecanisme_vers_dict,
     vers_json,
 )
-from sikax.fichiers import migrations
-from sikax.i18n import texte_diagnostic, texte_erreur_fichier, traducteur
-from sikax.fichiers import format as format_fichier
-from sikax.modele import Mecanisme, bibliotheque as B
-from sikax.modele.liaisons import Encastrement, Glissiere, Pivot, Ponctuelle
+from craskine.fichiers import migrations
+from craskine.i18n import texte_diagnostic, texte_erreur_fichier, traducteur
+from craskine.fichiers import format as format_fichier
+from craskine.modele import Mecanisme, bibliotheque as B
+from craskine.modele.liaisons import Encastrement, Glissiere, Pivot, Ponctuelle
 
 
 def document(nom="bielle_manivelle"):
@@ -69,16 +69,16 @@ def test_aller_retour_valeurs_delicates():
 
 
 def test_enregistrement_atomique_et_sauvegarde(tmp_path):
-    chemin = tmp_path / "dossier à créer" / "mécanisme été.sikax"
+    chemin = tmp_path / "dossier à créer" / "mécanisme été.craskine"
     premier = B.pendule_simple()
     enregistrer(premier, str(chemin))
-    assert chemin.exists() and not (tmp_path / "dossier à créer" / "mécanisme été.sikax.bak").exists()
+    assert chemin.exists() and not (tmp_path / "dossier à créer" / "mécanisme été.craskine.bak").exists()
     second = B.double_pendule()
     enregistrer(second, str(chemin))
     assert charger(str(chemin)).mecanisme == second
     assert charger(str(chemin) + ".bak").mecanisme == premier
     # aucun fichier temporaire ne reste dans le dossier
-    assert sorted(p.name for p in chemin.parent.iterdir()) == ["mécanisme été.sikax", "mécanisme été.sikax.bak"]
+    assert sorted(p.name for p in chemin.parent.iterdir()) == ["mécanisme été.craskine", "mécanisme été.craskine.bak"]
     assert charger(str(chemin)).chemin == str(chemin)
 
 
@@ -87,7 +87,7 @@ def test_ecriture_refuse_les_valeurs_non_finies(tmp_path):
     m.solides["S1"].pose.x = float("nan")
     with pytest.raises(ErreurEcriture):
         vers_json(m)
-    chemin = tmp_path / "p.sikax"
+    chemin = tmp_path / "p.craskine"
     enregistrer(B.pendule_simple(), str(chemin))
     with pytest.raises(ErreurEcriture):
         enregistrer(m, str(chemin))
@@ -98,7 +98,7 @@ def test_ecriture_dans_un_dossier_interdit(tmp_path):
     fichier = tmp_path / "fichier"
     fichier.write_text("x")
     with pytest.raises(ErreurEcriture) as info:
-        enregistrer(B.pendule_simple(), str(fichier / "projet.sikax"))
+        enregistrer(B.pendule_simple(), str(fichier / "projet.craskine"))
     assert info.value.code == "ecriture_impossible"
 
 
@@ -144,7 +144,7 @@ def test_chaque_liaison_est_restituee_a_l_identique():
 def test_cles_avec_majuscules_accents_et_synonymes():
     d = document()
     souple = {
-        "Format": "Sikax",
+        "Format": "CRASKINE",
         "Version": "1",
         "Unités": {"Longueur": "CM", "Angle": "radians"},
         "Solides": [
@@ -354,13 +354,13 @@ def test_moteur_sur_liaison_non_pilotable():
         ("PK\x03\x04binaire", "format_inconnu"),
         ("[1, 2, 3]", "structure_invalide"),
         ('"texte"', "structure_invalide"),
-        ('{"format": "sikax", "solides": [', "json_invalide"),
-        ('{"format": "sikax", "version": 1,, }', "json_invalide"),
+        ('{"format": "craskine", "solides": [', "json_invalide"),
+        ('{"format": "craskine", "version": 1,, }', "json_invalide"),
         ('{"format": "autre", "solides": []}', "format_inconnu"),
         ('{"cle": 1}', "format_inconnu"),
-        ('{"format": "sikax", "dimension": 3, "solides": []}', "dimension_non_geree"),
-        ('{"format": "sikax", "solides": [{"id": "S0", "bati": true, "pose": {"x": NaN}}]}', "nombre_non_fini"),
-        ('{"format": "sikax", "solides": [{"id": "S0", "bati": true, "pose": {"x": Infinity}}]}', "nombre_non_fini"),
+        ('{"format": "craskine", "dimension": 3, "solides": []}', "dimension_non_geree"),
+        ('{"format": "craskine", "solides": [{"id": "S0", "bati": true, "pose": {"x": NaN}}]}', "nombre_non_fini"),
+        ('{"format": "craskine", "solides": [{"id": "S0", "bati": true, "pose": {"x": Infinity}}]}', "nombre_non_fini"),
         pytest.param("[" * 100000, "json_invalide", id="imbrication_excessive"),
     ],
 )
@@ -371,7 +371,7 @@ def test_documents_refuses(texte, code):
 
 
 def test_erreur_de_syntaxe_localisee():
-    texte = '{\n  "format": "sikax",\n  "version": 1,\n  "solides": [ {"id": "S0" "bati": true} ]\n}'
+    texte = '{\n  "format": "craskine",\n  "version": 1,\n  "solides": [ {"id": "S0" "bati": true} ]\n}'
     with pytest.raises(ErreurLecture) as info:
         depuis_json(texte)
     assert info.value.code == "json_invalide"
@@ -379,16 +379,16 @@ def test_erreur_de_syntaxe_localisee():
 
 
 def test_fichier_minimal_et_cles_inconnues():
-    resultat = depuis_json('{"format": "sikax", "version": 2, "solides": [{"id": "S0", "bati": true}], "inconnu": 3, "_note": "ok"}')
+    resultat = depuis_json('{"format": "craskine", "version": 2, "solides": [{"id": "S0", "bati": true}], "inconnu": 3, "_note": "ok"}')
     assert resultat.mecanisme.est_vide()
     assert [(d.code, d.parametres) for d in resultat.rapport] == [("cle_inconnue", {"cle": "inconnu"})]
-    # un fichier de Sikax 1.0 s'ouvre tel quel, avec une simple note de conversion
-    ancien = depuis_json('{"format": "sikax", "version": 1, "solides": [{"id": "S0", "bati": true}]}')
+    # un fichier de CRASKINE 1.0 s'ouvre tel quel, avec une simple note de conversion
+    ancien = depuis_json('{"format": "craskine", "version": 1, "solides": [{"id": "S0", "bati": true}]}')
     assert [(d.niveau, d.code) for d in ancien.rapport] == [("info", "fichier_migre")]
 
 
 def test_cles_en_double_signalees():
-    resultat = depuis_json('{"format": "sikax", "version": 1, "version": 1, "solides": [{"id": "S0", "bati": true}]}')
+    resultat = depuis_json('{"format": "craskine", "version": 1, "version": 1, "solides": [{"id": "S0", "bati": true}]}')
     assert "cle_en_double" in resultat.rapport.codes()
 
 
@@ -434,7 +434,7 @@ def test_chaine_de_migrations(monkeypatch):
 def test_encodages(tmp_path, encodage):
     m = B.pendule_simple()
     m.titre = "Pendule à ressort — étude n°2"
-    chemin = tmp_path / "p.sikax"
+    chemin = tmp_path / "p.craskine"
     chemin.write_bytes(vers_json(m).replace("—", "-").encode(encodage))
     resultat = charger(str(chemin))
     assert resultat.mecanisme.titre == "Pendule à ressort - étude n°2"
@@ -443,12 +443,12 @@ def test_encodages(tmp_path, encodage):
 
 def test_fichiers_inaccessibles(tmp_path):
     with pytest.raises(ErreurLecture) as info:
-        charger(str(tmp_path / "absent.sikax"))
+        charger(str(tmp_path / "absent.craskine"))
     assert info.value.code == "fichier_introuvable"
     with pytest.raises(ErreurLecture) as info:
         charger(str(tmp_path))
     assert info.value.code == "lecture_impossible"
-    gros = tmp_path / "gros.sikax"
+    gros = tmp_path / "gros.craskine"
     with open(gros, "wb") as f:
         f.truncate(format_fichier.TAILLE_MAX + 1)
     with pytest.raises(ErreurLecture) as info:

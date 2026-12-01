@@ -1,17 +1,17 @@
-# Sikax
+# CRASKINE
 
-Sikax est une application d'ingénierie mécanique écrite en Python. Elle permet de
+CRASKINE est une application d'ingénierie mécanique écrite en Python. Elle permet de
 **dessiner** le schéma cinématique d'un mécanisme plan, de **valider** sa mobilité et son
 isostatisme, puis de **calculer** sa cinématique, sa statique (PFS) et sa dynamique (PFD),
 et d'en **tracer** les résultats.
 
-![Sikax, thème sombre](docs/images/sikax_sombre.png)
+![CRASKINE, thème sombre](docs/images/craskine_sombre.png)
 
-| Besoin du cahier des charges | Dans Sikax |
+| Besoin du cahier des charges | Dans CRASKINE |
 |---|---|
 | Schéma cinématique 2D (solides, points, liaisons) | Outils de dessin à la souris, arbre du modèle, panneau de propriétés |
 | Thème sombre | Thème par défaut ; bouton lune/soleil de la barre d'outils, menu Affichage ou `Ctrl+T` pour passer au thème clair. Le choix est mémorisé |
-| Enregistrer / ouvrir, lecture robuste | Format `.sikax` (JSON), lecteur à diagnostics complets, écriture atomique |
+| Enregistrer / ouvrir, lecture robuste | Format `.craskine` (JSON), lecteur à diagnostics complets, écriture atomique |
 | Validation de l'isostatisme | Panneau *Validation* : mobilité `m`, hyperstatisme `h`, graphe des liaisons, dans le plan **et** dans l'espace |
 | Actions mécaniques, inertie | Forces, couples, ressorts-amortisseurs, pesanteur ; masse, centre de gravité, moment d'inertie |
 | Configuration initiale et mouvement | Outil *Manipuler*, position des liaisons, moteurs à lois de mouvement |
@@ -22,14 +22,14 @@ et d'en **tracer** les résultats.
 | Prise en main | Fenêtre de bienvenue, tutoriel animé (`F1`), fiches de cours et boutons « ? » (`Maj+F1`) |
 | Photo d'un schéma | Import d'une photo en fond, étalonnage par deux clics, détection automatique des barres, disques et pivots (OpenCV) |
 | Langue | Français par défaut, anglais fourni, fichiers `locales/*.json` |
-| Distribution Windows | Dossier `Sikax.exe` + `runtime/` + `locales/` + `resources/` par PyInstaller |
+| Distribution Windows | Dossier `CRASKINE.exe` + `runtime/` + `locales/` + `resources/` par PyInstaller |
 
-## Télécharger Sikax pour Windows
+## Télécharger CRASKINE pour Windows
 
 La version prête à l'emploi est sur la page des versions :
-**<https://github.com/wiokitobubu/sikax/releases/latest>**
+**<https://github.com/wiokitobubu/craskine/releases/latest>**
 
-Téléchargez l'archive `Sikax-…-windows.zip`, décompressez-la et lancez `Sikax.exe`. Il
+Téléchargez l'archive `CRASKINE-…-windows.zip`, décompressez-la et lancez `CRASKINE.exe`. Il
 n'y a rien à installer. Le reste de cette page s'adresse à qui veut lire ou modifier le
 code.
 
@@ -48,11 +48,11 @@ python main.py
 Sous macOS ou Linux, la deuxième ligne devient `source .venv/bin/activate`.
 
 Dans VS Code : *Fichier → Ouvrir le dossier*, choisir l'interpréteur `.venv`, puis `F5`
-(configuration « Sikax »). Trois configurations de lancement et quatre tâches sont fournies
+(configuration « CRASKINE »). Trois configurations de lancement et quatre tâches sont fournies
 dans `.vscode/`.
 
 ```text
-python main.py projet.sikax      ouvre un projet
+python main.py projet.craskine      ouvre un projet
 python main.py --theme clair     démarre en thème clair
 python main.py --langue en       démarre en anglais
 python main.py --autotest        vérifie l'installation sans ouvrir de fenêtre
@@ -60,7 +60,7 @@ python main.py --autotest        vérifie l'installation sans ouvrir de fenêtre
 
 ## 2. Prise en main
 
-Au premier lancement, Sikax demande : *Es-tu nouveau sur Sikax ?* Répondre oui lance le
+Au premier lancement, CRASKINE demande : *Es-tu nouveau sur CRASKINE ?* Répondre oui lance le
 **tutoriel** : la fenêtre s'assombrit, l'outil présenté est mis en lumière, et un panneau
 montre une courte animation, deux ou trois consignes et les boutons *Suivant* et
 *Compris*. On le relance à tout moment par *Aide → Tutoriel* (`F1`).
@@ -83,7 +83,7 @@ Pour construire un mécanisme soi-même :
    choisir comment chaque liaison est réalisée dans l'espace (pivot, pivot glissant,
    rotule…) et de voir l'hyperstatisme réel évoluer.
 
-   ![Validation d'une bielle-manivelle, thème clair](docs/images/sikax_clair.png)
+   ![Validation d'une bielle-manivelle, thème clair](docs/images/craskine_clair.png)
 
    Plus rapide : cliquer **n'importe où sur un premier solide, puis sur un second**. La
    liaison est posée au premier clic et les points manquants sont créés sur les deux
@@ -139,13 +139,13 @@ Molette : zoom. Clic droit maintenu ou bouton du milieu : déplacer la vue.
 ## 3. Arborescence du projet
 
 ```text
-sikax/                          dossier à ouvrir dans VS Code
+craskine/                          dossier à ouvrir dans VS Code
 ├── main.py                     point d'entrée
 ├── requirements.txt            dépendances d'exécution
 ├── requirements-dev.txt        + tests et PyInstaller
 ├── pyproject.toml
 │
-├── sikax/                      le paquet Python
+├── craskine/                      le paquet Python
 │   ├── application.py          démarrage : Qt, langue, thème, fenêtre
 │   ├── chemins.py              où trouver locales/ et resources/ (source ou .exe)
 │   ├── journal.py              journal technique, capture des erreurs imprévues
@@ -172,7 +172,7 @@ sikax/                          dossier à ouvrir dans VS Code
 │   │   ├── statique.py         PFS, position d'équilibre
 │   │   ├── dynamique.py        PFD, intégration (SciPy solve_ivp)
 │   │   └── resultats.py        grandeurs calculées
-│   ├── fichiers/               LES FICHIERS .sikax
+│   ├── fichiers/               LES FICHIERS .craskine
 │   │   ├── lecture.py          lecteur robuste
 │   │   ├── ecriture.py         écriture atomique
 │   │   ├── diagnostics.py      rapport d'anomalies
@@ -193,13 +193,13 @@ sikax/                          dossier à ouvrir dans VS Code
 │
 ├── locales/                    fr.json (référence), en.json
 ├── resources/
-│   ├── icons/                  sikax.ico, sikax.png, sikax.svg
+│   ├── icons/                  craskine.ico, craskine.png, craskine.svg
 │   ├── themes/                 style.qss, clair.json, sombre.json
-│   ├── exemples/               treize projets .sikax (dont came, engrenages, épicycloïdal)
+│   ├── exemples/               treize projets .craskine (dont came, engrenages, épicycloïdal)
 │   ├── cours/                  fiches de cours, fr/ et en/
 │   └── tutoriel/               animations GIF facultatives du tutoriel
 ├── tests/                      environ 700 tests
-├── packaging/                  sikax.spec, build_windows.ps1, sikax.iss
+├── packaging/                  craskine.spec, build_windows.ps1, craskine.iss
 ├── outils/                     génération de l'icône et des exemples
 └── docs/                       architecture, théorie, format, distribution
 ```
@@ -208,8 +208,8 @@ Les couches `modele`, `calcul` et `fichiers` n'importent jamais Qt. On peut donc
 servir dans un script :
 
 ```python
-from sikax.modele import Mecanisme, LoiMouvement
-from sikax.calcul import analyser_topologie, lancer_etude
+from craskine.modele import Mecanisme, LoiMouvement
+from craskine.calcul import analyser_topologie, lancer_etude
 
 m = Mecanisme()
 manivelle = m.creer_barre([(0, 0), (0.03, 0.04)])
@@ -250,7 +250,7 @@ altérés, et pilote l'interface sans écran, y compris par des suites d'actions
 packaging\build_windows.bat
 ```
 
-fabrique `dist\Sikax\` (l'exécutable, ses bibliothèques, `locales\` et `resources\`), la
+fabrique `dist\CRASKINE\` (l'exécutable, ses bibliothèques, `locales\` et `resources\`), la
 contrôle, puis en fait une archive. Le détail est dans
 [docs/DISTRIBUTION_WINDOWS.md](docs/DISTRIBUTION_WINDOWS.md).
 
@@ -268,16 +268,16 @@ contrôle, puis en fait une archive. Le détail est dans
   net (traits, cercles d'articulation), moins bien un croquis à main levée ; le résultat
   se corrige à la main.
 - Un mécanisme **hyperstatique** est calculé, mais la répartition des efforts entre
-  liaisons surabondantes n'est pas unique sans modèle de déformation : Sikax donne la
+  liaisons surabondantes n'est pas unique sans modèle de déformation : CRASKINE donne la
   solution de norme minimale et le dit.
 
 ## 8. Documentation
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) : organisation du code, lien avec OpenMeca, comment l'étendre.
 - [docs/THEORIE.md](docs/THEORIE.md) : équations utilisées par le moteur de calcul.
-- [docs/FORMAT_FICHIER.md](docs/FORMAT_FICHIER.md) : format `.sikax` et règles du lecteur.
+- [docs/FORMAT_FICHIER.md](docs/FORMAT_FICHIER.md) : format `.craskine` et règles du lecteur.
 - [docs/DISTRIBUTION_WINDOWS.md](docs/DISTRIBUTION_WINDOWS.md) : fabrication de l'application Windows.
 
 L'organisation du logiciel s'inspire du projet libre
 [OpenMeca](https://gitlab.com/damien.andre/openmeca) de Damien André. Le moteur de
-calcul est propre à Sikax.
+calcul est propre à CRASKINE.

@@ -1,7 +1,7 @@
 Animations du tutoriel (facultatives)
 =====================================
 
-Chaque étape du tutoriel montre une petite animation dessinée par Sikax.
+Chaque étape du tutoriel montre une petite animation dessinée par CRASKINE.
 Pour la remplacer par une vraie capture d'écran animée, déposez ici un
 fichier GIF portant le nom de l'étape :
 
@@ -12,4 +12,4 @@ fichier GIF portant le nom de l'étape :
 
 Le GIF est lu en boucle, réduit à la taille du cadre (environ 400 × 220
 pixels conviennent bien). Sans fichier, l'animation dessinée est utilisée.
-Rien n'est à recompiler : il suffit de relancer Sikax.
+Rien n'est à recompiler : il suffit de relancer CRASKINE.

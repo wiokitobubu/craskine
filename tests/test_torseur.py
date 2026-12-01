@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from sikax.physique import Torseur, Unites
+from craskine.physique import Torseur, Unites
 
 
 def test_transport_du_moment():

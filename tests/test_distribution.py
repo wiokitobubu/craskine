@@ -6,7 +6,7 @@ import struct
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
-RECETTE = (RACINE / "packaging" / "sikax.spec").read_text(encoding="utf-8")
+RECETTE = (RACINE / "packaging" / "craskine.spec").read_text(encoding="utf-8")
 
 
 def test_la_recette_est_du_python_valide():
@@ -23,15 +23,15 @@ def test_aucun_module_qt_n_est_exclu():
 
 
 def test_ressources_attendues_par_la_distribution():
-    for chemin in ("resources/icons/sikax.ico", "resources/icons/sikax.png", "resources/themes/style.qss",
+    for chemin in ("resources/icons/craskine.ico", "resources/icons/craskine.png", "resources/themes/style.qss",
                    "resources/themes/clair.json", "resources/themes/sombre.json", "locales/fr.json", "main.py"):
         assert (RACINE / chemin).is_file(), chemin
-    assert len(list((RACINE / "resources" / "exemples").glob("*.sikax"))) >= 5
+    assert len(list((RACINE / "resources" / "exemples").glob("*.craskine"))) >= 5
 
 
 def test_icone_windows_bien_formee():
     """Le .ico contient les tailles de 16 à 256 pixels, en 32 bits."""
-    donnees = (RACINE / "resources" / "icons" / "sikax.ico").read_bytes()
+    donnees = (RACINE / "resources" / "icons" / "craskine.ico").read_bytes()
     reserve, nature, nombre = struct.unpack("<HHH", donnees[:6])
     assert (reserve, nature) == (0, 1) and nombre >= 6
     tailles = []
@@ -45,7 +45,7 @@ def test_icone_windows_bien_formee():
 
 def test_scripts_de_fabrication_coherents():
     script = (RACINE / "packaging" / "build_windows.ps1").read_text(encoding="utf-8")
-    assert "packaging\\sikax.spec" in script and "--autotest" in script and "requirements-dev.txt" in script
+    assert "packaging\\craskine.spec" in script and "--autotest" in script and "requirements-dev.txt" in script
     assert "pyinstaller" in (RACINE / "requirements-dev.txt").read_text(encoding="utf-8").lower()
-    inno = (RACINE / "packaging" / "sikax.iss").read_text(encoding="utf-8")
-    assert "..\\dist\\Sikax\\*" in inno and ".sikax" in inno
+    inno = (RACINE / "packaging" / "craskine.iss").read_text(encoding="utf-8")
+    assert "..\\dist\\CRASKINE\\*" in inno and ".craskine" in inno

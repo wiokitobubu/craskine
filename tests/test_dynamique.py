@@ -5,10 +5,10 @@ import math
 import numpy as np
 import pytest
 
-from sikax.calcul import CalculInterrompu, ErreurCalcul, SystemeMecanique, lancer_etude
-from sikax.modele import LoiMouvement, Mecanisme, bibliotheque as B
-from sikax.modele.solide import ID_BATI
-from sikax.physique import Torseur
+from craskine.calcul import CalculInterrompu, ErreurCalcul, SystemeMecanique, lancer_etude
+from craskine.modele import LoiMouvement, Mecanisme, bibliotheque as B
+from craskine.modele.solide import ID_BATI
+from craskine.physique import Torseur
 
 G = 9.81
 

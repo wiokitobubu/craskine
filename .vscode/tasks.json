@@ -2,7 +2,7 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Sikax : lancer",
+            "label": "CRASKINE : lancer",
             "type": "shell",
             "command": "${command:python.interpreterPath}",
             "args": ["main.py"],
@@ -10,7 +10,7 @@
             "problemMatcher": []
         },
         {
-            "label": "Sikax : tests",
+            "label": "CRASKINE : tests",
             "type": "shell",
             "command": "${command:python.interpreterPath}",
             "args": ["-m", "pytest"],
@@ -18,14 +18,14 @@
             "problemMatcher": []
         },
         {
-            "label": "Sikax : vérifier l'installation",
+            "label": "CRASKINE : vérifier l'installation",
             "type": "shell",
             "command": "${command:python.interpreterPath}",
             "args": ["main.py", "--autotest"],
             "problemMatcher": []
         },
         {
-            "label": "Sikax : fabriquer la distribution Windows",
+            "label": "CRASKINE : fabriquer la distribution Windows",
             "type": "shell",
             "command": "powershell",
             "args": ["-ExecutionPolicy", "Bypass", "-File", "packaging/build_windows.ps1"],

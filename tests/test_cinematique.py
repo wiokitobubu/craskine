@@ -5,9 +5,9 @@ import math
 import numpy as np
 import pytest
 
-from sikax.calcul import ErreurCalcul, lancer_etude, regler_liaison
-from sikax.calcul.enregistreur import instants
-from sikax.modele import LoiMouvement, bibliotheque as B
+from craskine.calcul import ErreurCalcul, lancer_etude, regler_liaison
+from craskine.calcul.enregistreur import instants
+from craskine.modele import LoiMouvement, bibliotheque as B
 
 
 def derivee(valeurs, temps):
@@ -216,7 +216,7 @@ def test_instants():
 
 
 def test_etude_sans_solide():
-    from sikax.modele import Mecanisme
+    from craskine.modele import Mecanisme
 
     with pytest.raises(ErreurCalcul) as info:
         lancer_etude(Mecanisme())

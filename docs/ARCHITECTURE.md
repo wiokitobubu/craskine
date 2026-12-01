@@ -1,8 +1,8 @@
-# Architecture de Sikax
+# Architecture de CRASKINE
 
 ## Vue d'ensemble
 
-Sikax est découpé en couches qui ne dépendent que des couches situées en dessous :
+CRASKINE est découpé en couches qui ne dépendent que des couches situées en dessous :
 
 ```text
           ui            interface Qt : fenêtre, schéma, panneaux, tutoriel, cours
@@ -28,7 +28,7 @@ Deux règles tiennent l'ensemble :
 Le cahier des charges demandait de s'inspirer de l'organisation d'OpenMeca
 (`SRC/OpenMeca` : `Core`, `Geom`, `Item`, `Physic`, `Setting`, `Util`, `Gui`, `Rsc`).
 
-| OpenMeca (C++) | Rôle | Sikax (Python) |
+| OpenMeca (C++) | Rôle | CRASKINE (Python) |
 |---|---|---|
 | `Core/System` | conteneur du modèle | `modele/mecanisme.py` : `Mecanisme` |
 | `Core/SelectionManager`, `HistoricManager` | sélection, annuler/rétablir | `ui/document.py` : `Document` |
@@ -42,14 +42,14 @@ Le cahier des charges demandait de s'inspirer de l'organisation d'OpenMeca
 | `Setting/Gravity`, `Simulation`, `UnitManager`, `LangManager` | réglages | `modele/etude.py`, `physique/unites.py`, `i18n/` |
 | `Gui/MainWindow`, `Viewer`, `TreeView`, `Player`, `MainPlotWindow`, `Prop` | interface | `ui/` |
 | `Rsc/Lang`, `Rsc/Example`, `Rsc/Img` | ressources | `locales/`, `resources/` |
-| ChronoEngine (bibliothèque externe) | solveur multicorps | `calcul/` (écrit pour Sikax) |
+| ChronoEngine (bibliothèque externe) | solveur multicorps | `calcul/` (écrit pour CRASKINE) |
 
 Différence principale : OpenMeca délègue le calcul à ChronoEngine, une bibliothèque C++
-généraliste. Sikax contient son propre solveur plan, plus petit, mais qui sait répondre
+généraliste. CRASKINE contient son propre solveur plan, plus petit, mais qui sait répondre
 aux questions du cahier des charges que Chrono ne pose pas : mobilité, degré
 d'hyperstatisme et torseurs de liaison au sens du PFS.
 
-## Le modèle (`sikax/modele`)
+## Le modèle (`craskine/modele`)
 
 `Mecanisme` contient des dictionnaires indexés par identifiant : `solides` (`S0` est
 toujours le bâti), `liaisons` (`L1`…), `actions` (`A1`…), `moteurs` (`M1`…), plus
@@ -101,7 +101,7 @@ minimum). Cette déclaration unique sert au lecteur de fichiers, à l'écrivain 
 panneau de propriétés : ajouter un paramètre à une liaison ne demande aucune autre
 modification.
 
-## Le moteur de calcul (`sikax/calcul`)
+## Le moteur de calcul (`craskine/calcul`)
 
 `SystemeMecanique(mecanisme)` traduit le modèle en équations (voir
 [THEORIE.md](THEORIE.md)) : coordonnées `q = (xG, yG, θ)` par solide mobile, contraintes
@@ -125,7 +125,7 @@ Toutes les résolutions linéaires passent par la décomposition en valeurs sing
 mécanisme hyperstatique (équations liées) ou mobile (inconnues en trop) ne fait pas
 échouer le calcul.
 
-## Les fichiers (`sikax/fichiers`)
+## Les fichiers (`craskine/fichiers`)
 
 Voir [FORMAT_FICHIER.md](FORMAT_FICHIER.md). Le lecteur consigne toutes les anomalies dans
 un `Rapport` au lieu de s'arrêter à la première ; l'écrivain remplace le fichier de façon
@@ -136,7 +136,7 @@ nombres, en unités d'affichage, en-têtes figés), feuille *Graphiques* (courbe
 natives), feuille *Informations* (projet, étude, messages). Au-delà de 400 000 cellules
 le classeur est écrit en flux. L'écriture est atomique, comme pour les projets.
 
-## Les photos (`sikax/vision`)
+## Les photos (`craskine/vision`)
 
 `detection.py` repère, avec OpenCV, les traits et les cercles d'une photo de schéma :
 seuil adaptatif (éclairage inégal), squelette de l'encre (amincissement de Zhang et Suen),
@@ -144,9 +144,9 @@ segments par la transformée de Hough sur ce squelette, cercles par les trous bi
 l'encre puis par la transformée de Hough à gradient. Les extrémités voisines sont réunies
 et accrochées au centre des petits cercles (symboles d'articulation). `creer_solides`
 transforme le résultat en barres, disques et pivots, à l'échelle de l'étalonnage. OpenCV
-n'est importé qu'à l'appel : sans lui, le reste de Sikax fonctionne.
+n'est importé qu'à l'appel : sans lui, le reste de CRASKINE fonctionne.
 
-## L'interface (`sikax/ui`)
+## L'interface (`craskine/ui`)
 
 `Document` est le seul point de rencontre des composants. Il possède le `Mecanisme`, la
 sélection, l'historique et les résultats, et émet quatre signaux : `modele_change`,
@@ -199,7 +199,7 @@ nom entre doubles accolades est remplacé par sa couleur. Les dessins faits à l
 demandent leurs couleurs à `theme.couleur("force")`. Changer de thème réapplique la
 feuille de style et redessine tout.
 
-## Étendre Sikax
+## Étendre CRASKINE
 
 ### Ajouter un type de liaison
 

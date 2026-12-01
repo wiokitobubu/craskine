@@ -1,5 +1,5 @@
 ﻿<#
-    Fabrique la distribution Windows de Sikax.
+    Fabrique la distribution Windows de CRASKINE.
 
         powershell -ExecutionPolicy Bypass -File packaging\build_windows.ps1
 
@@ -8,8 +8,8 @@
         -Installateur    fabrique aussi l'installateur (Inno Setup doit être installé)
         -Python <exe>    interpréteur à utiliser (par défaut : « py -3 », sinon « python »)
 
-    Résultat : dist\Sikax\Sikax.exe et ses dossiers runtime\, locales\, resources\,
-    puis dist\Sikax-<version>-windows.zip.
+    Résultat : dist\CRASKINE\CRASKINE.exe et ses dossiers runtime\, locales\, resources\,
+    puis dist\CRASKINE-<version>-windows.zip.
 #>
 param(
     [switch]$SansTests,
@@ -49,29 +49,29 @@ if (-not $SansTests) {
 
 # 3. Fabrication du dossier d'application.
 Write-Host "== PyInstaller" -ForegroundColor Cyan
-Executer $py @("-m", "PyInstaller", "packaging\sikax.spec", "--noconfirm", "--clean", "--distpath", "dist", "--workpath", "build")
+Executer $py @("-m", "PyInstaller", "packaging\craskine.spec", "--noconfirm", "--clean", "--distpath", "dist", "--workpath", "build")
 
 # 4. Contrôle de la distribution : l'exécutable se vérifie lui-même, sans fenêtre.
-Write-Host "== Contrôle de dist\Sikax\Sikax.exe" -ForegroundColor Cyan
-$exe = Join-Path $racine "dist\Sikax\Sikax.exe"
+Write-Host "== Contrôle de dist\CRASKINE\CRASKINE.exe" -ForegroundColor Cyan
+$exe = Join-Path $racine "dist\CRASKINE\CRASKINE.exe"
 $rapport = Join-Path $racine "build\autotest.txt"
 if (Test-Path $rapport) { Remove-Item $rapport }
-# Sikax.exe n'a pas de console : il écrit son compte rendu dans un fichier.
+# CRASKINE.exe n'a pas de console : il écrit son compte rendu dans un fichier.
 $controle = Start-Process -FilePath $exe -ArgumentList "--autotest", "--rapport", "`"$rapport`"" -Wait -PassThru -WindowStyle Hidden
 if (Test-Path $rapport) { Get-Content $rapport -Encoding UTF8 | ForEach-Object { Write-Host "   $_" } }
 if ($controle.ExitCode -ne 0) { throw "La distribution ne passe pas son auto-contrôle (code $($controle.ExitCode))." }
 foreach ($dossier in @("locales", "resources\icons", "resources\themes", "resources\exemples")) {
-    if (-not (Test-Path (Join-Path $racine "dist\Sikax\$dossier"))) { throw "Dossier manquant dans la distribution : $dossier" }
+    if (-not (Test-Path (Join-Path $racine "dist\CRASKINE\$dossier"))) { throw "Dossier manquant dans la distribution : $dossier" }
 }
 
 # 5. Archive prête à diffuser.
-$version = (& $py -c "import sikax; print(sikax.__version__)").Trim()
-$archive = Join-Path $racine "dist\Sikax-$version-windows.zip"
+$version = (& $py -c "import craskine; print(craskine.__version__)").Trim()
+$archive = Join-Path $racine "dist\CRASKINE-$version-windows.zip"
 if (Test-Path $archive) { Remove-Item $archive }
-Compress-Archive -Path (Join-Path $racine "dist\Sikax") -DestinationPath $archive
+Compress-Archive -Path (Join-Path $racine "dist\CRASKINE") -DestinationPath $archive
 Write-Host "== Distribution prête" -ForegroundColor Green
-Write-Host "   Dossier : dist\Sikax"
-Write-Host "   Archive : dist\Sikax-$version-windows.zip"
+Write-Host "   Dossier : dist\CRASKINE"
+Write-Host "   Archive : dist\CRASKINE-$version-windows.zip"
 
 # 6. Installateur (facultatif).
 if ($Installateur) {
@@ -82,6 +82,6 @@ if ($Installateur) {
     }
     if (-not $iscc) { throw "Inno Setup (ISCC.exe) est introuvable : installez-le depuis https://jrsoftware.org/isinfo.php" }
     Write-Host "== Installateur" -ForegroundColor Cyan
-    Executer $iscc @("/DVersion=$version", "packaging\sikax.iss")
-    Write-Host "   Installateur : dist\Sikax-$version-setup.exe"
+    Executer $iscc @("/DVersion=$version", "packaging\craskine.iss")
+    Write-Host "   Installateur : dist\CRASKINE-$version-setup.exe"
 }

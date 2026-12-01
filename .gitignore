@@ -10,8 +10,8 @@ __pycache__/
 build/
 dist/
 
-# Sauvegardes écrites par Sikax à côté des projets
-*.sikax.bak
+# Sauvegardes écrites par CRASKINE à côté des projets
+*.craskine.bak
 
 # Systèmes et éditeurs
 .DS_Store

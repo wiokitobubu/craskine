@@ -4,12 +4,12 @@ import math
 
 import pytest
 
-from sikax.calcul import analyser_topologie, mobilite_par_jacobienne
-from sikax.calcul.topologie import boucles_independantes
-from sikax.modele import Mecanisme, bibliotheque as B
-from sikax.modele.catalogue_spatial import CATALOGUE
-from sikax.modele.liaisons import REGISTRE_LIAISONS
-from sikax.modele.solide import ID_BATI
+from craskine.calcul import analyser_topologie, mobilite_par_jacobienne
+from craskine.calcul.topologie import boucles_independantes
+from craskine.modele import Mecanisme, bibliotheque as B
+from craskine.modele.catalogue_spatial import CATALOGUE
+from craskine.modele.liaisons import REGISTRE_LIAISONS
+from craskine.modele.solide import ID_BATI
 
 # (exemple, m plan, h plan, m espace, h espace)
 CAS = [

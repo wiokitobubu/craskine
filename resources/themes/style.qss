@@ -1,7 +1,8 @@
-/* Feuille de style de Sikax.
+/* Feuille de style de CRASKINE.
    Chaque nom entre doubles accolades est remplacé par la couleur de même nom
    de la palette active (clair.json ou sombre.json) : un seul fichier sert
-   aux deux thèmes. */
+   aux deux thèmes. Identité visuelle de CRASKINE : bleu nuit, dégradés
+   d'en-tête, onglet actif bleu souligné de cyan, boutons principaux bleus. */
 
 QWidget {
     color: {{texte}};
@@ -59,7 +60,7 @@ QMenu::icon {
 
 /* ---- barres d'outils ---- */
 QToolBar {
-    background: {{surface}};
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {{entete}}, stop:1 {{surface}});
     border: none;
     border-bottom: 1px solid {{bordure}};
     spacing: 2px;
@@ -89,7 +90,7 @@ QToolButton:pressed {
     background: {{selection}};
 }
 QToolButton:checked {
-    background: {{selection}};
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {{onglet}}, stop:1 {{selection}});
     border: 1px solid {{accent}};
 }
 QToolButton:disabled {
@@ -105,7 +106,7 @@ QDockWidget {
     titlebar-normal-icon: none;
 }
 QDockWidget::title {
-    background: {{surface}};
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {{entete}}, stop:1 {{surface}});
     color: {{texte_secondaire}};
     padding: 7px 10px;
     border-bottom: 1px solid {{bordure}};
@@ -154,7 +155,10 @@ QTabBar::tab:hover {
 }
 QTabBar::tab:selected {
     color: {{texte}};
-    border-bottom: 2px solid {{accent}};
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {{onglet}}, stop:1 {{selection}});
+    border-bottom: 2px solid {{cyan}};
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
 }
 
 /* ---- listes, arbres, tableaux ---- */
@@ -262,14 +266,14 @@ QPushButton:disabled {
     color: {{texte_inactif}};
 }
 QPushButton[principal="true"] {
-    background: {{accent}};
-    border: 1px solid {{accent}};
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {{accent_survol}}, stop:1 {{accent_fonce}});
+    border: 1px solid {{accent_survol}};
     color: {{accent_texte}};
     font-weight: 600;
 }
 QPushButton[principal="true"]:hover {
     background: {{accent_survol}};
-    border-color: {{accent_survol}};
+    border-color: {{cyan}};
 }
 QPushButton[principal="true"]:disabled {
     background: {{surface_haute}};
@@ -364,7 +368,7 @@ QProgressBar {
     color: transparent;
 }
 QProgressBar::chunk {
-    background: {{accent}};
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {{accent}}, stop:1 {{cyan}});
     border-radius: 3px;
 }
 QSlider::groove:horizontal {
@@ -373,7 +377,7 @@ QSlider::groove:horizontal {
     border-radius: 2px;
 }
 QSlider::sub-page:horizontal {
-    background: {{accent}};
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {{accent}}, stop:1 {{cyan}});
     border-radius: 2px;
 }
 QSlider::handle:horizontal {

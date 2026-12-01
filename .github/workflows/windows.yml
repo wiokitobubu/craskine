@@ -1,5 +1,5 @@
-# Teste Sikax puis fabrique la distribution Windows sur une machine GitHub.
-# L'archive « Sikax-windows » se télécharge depuis la page de l'exécution.
+# Teste CRASKINE puis fabrique la distribution Windows sur une machine GitHub.
+# L'archive « CRASKINE-windows » se télécharge depuis la page de l'exécution.
 # Une étiquette de version (v1.0.0…) publie en plus l'archive dans une
 # « Release » : un lien de téléchargement public, sans compte GitHub.
 name: Distribution Windows
@@ -51,8 +51,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Sikax-windows
-          path: dist/Sikax-*-windows.zip
+          name: CRASKINE-windows
+          path: dist/CRASKINE-*-windows.zip
           if-no-files-found: warn
 
       # Seulement si tout ce qui précède a réussi : on ne publie pas une version dont les tests échouent.
@@ -63,6 +63,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          $archive = (Get-ChildItem dist\Sikax-*-windows.zip | Select-Object -First 1).FullName
-          gh release create "$env:GITHUB_REF_NAME" "$archive" --title "Sikax $env:GITHUB_REF_NAME" --notes-file packaging\notes_version.md
+          $archive = (Get-ChildItem dist\CRASKINE-*-windows.zip | Select-Object -First 1).FullName
+          gh release create "$env:GITHUB_REF_NAME" "$archive" --title "CRASKINE $env:GITHUB_REF_NAME" --notes-file packaging\notes_version.md
           if ($LASTEXITCODE -ne 0) { exit 1 }

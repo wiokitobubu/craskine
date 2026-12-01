@@ -5,9 +5,9 @@ import math
 import numpy as np
 import pytest
 
-from sikax.calcul import lancer_etude
-from sikax.modele import Glissiere, Mecanisme, Pivot, Ponctuelle, bibliotheque as B
-from sikax.modele.solide import ID_BATI
+from craskine.calcul import lancer_etude
+from craskine.modele import Glissiere, Mecanisme, Pivot, Ponctuelle, bibliotheque as B
+from craskine.modele.solide import ID_BATI
 
 
 def test_mecanisme_vide_a_un_bati():

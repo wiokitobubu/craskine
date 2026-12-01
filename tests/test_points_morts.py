@@ -6,10 +6,10 @@ import threading
 import numpy as np
 import pytest
 
-from sikax.calcul import CalculInterrompu, ErreurCalcul, coordonnee_liaison, lancer_etude, regler_liaison
-from sikax.modele import LoiMouvement, Mecanisme, bibliotheque as B
-from sikax.modele.etude import METHODES
-from sikax.modele.solide import ID_BATI
+from craskine.calcul import CalculInterrompu, ErreurCalcul, coordonnee_liaison, lancer_etude, regler_liaison
+from craskine.modele import LoiMouvement, Mecanisme, bibliotheque as B
+from craskine.modele.etude import METHODES
+from craskine.modele.solide import ID_BATI
 
 G = 9.81
 
@@ -44,7 +44,7 @@ def test_sens_de_depart_identique_sur_tous_les_ordinateurs(monkeypatch):
     Ce signe varie d'une bibliothèque d'algèbre linéaire à l'autre (macOS,
     Windows) : on l'inverse ici volontairement, le mouvement doit rester le même.
     """
-    from sikax.calcul import cinematique
+    from craskine.calcul import cinematique
 
     reference = np.degrees(lancer_etude(piston_pilote()).valeurs("solide/S1/angle"))
     decomposer = cinematique.decomposer

@@ -1,4 +1,4 @@
-## Nouveautés de Sikax 2.0
+## Nouveautés de CRASKINE 2.0
 
 - **Calcul stable.** La dynamique utilise les intégrateurs de SciPy (Radau par défaut,
   BDF, LSODA, DOP853, RK45, au choix dans l'étude). Les points morts sont franchis sans
@@ -20,12 +20,12 @@ Les projets de la version 1 s'ouvrent tels quels.
 
 ## Installer
 
-1. Téléchargez `Sikax-…-windows.zip` ci-dessous.
+1. Téléchargez `CRASKINE-…-windows.zip` ci-dessous.
 2. Décompressez l'archive (clic droit → *Extraire tout*).
-3. Ouvrez le dossier `Sikax` et lancez `Sikax.exe`.
+3. Ouvrez le dossier `CRASKINE` et lancez `CRASKINE.exe`.
 
 Il n'y a rien à installer : Python et les bibliothèques sont dans le dossier `runtime`.
-Gardez le dossier entier : `Sikax.exe` a besoin de `runtime`, `locales` et `resources` à côté de lui.
+Gardez le dossier entier : `CRASKINE.exe` a besoin de `runtime`, `locales` et `resources` à côté de lui.
 
 Au premier lancement, Windows peut afficher « Windows a protégé votre ordinateur », car
 le programme n'est pas signé. Cliquez sur *Informations complémentaires*, puis sur
