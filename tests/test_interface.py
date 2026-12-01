@@ -1087,6 +1087,7 @@ def test_importer_puis_etalonner_une_photo(fenetre, tmp_path, monkeypatch):
     # l'étalonnage : deux clics sur les pivots du haut, distants de 290,7 px, déclarés à 145 mm
     monkeypatch.setattr(type(vue.outil), "demander_longueur", lambda self, mesure: 0.145)
     a, b = fond.vers_modele(130, 130), fond.vers_modele(420, 110)
+    avant = fond.metres_par_pixel  # échelle de l'import : dépend de la taille de la vue, donc du système
     cliquer(vue, *a)
     cliquer(vue, *b)
     fond = doc.mecanisme.fond
@@ -1094,7 +1095,7 @@ def test_importer_puis_etalonner_une_photo(fenetre, tmp_path, monkeypatch):
     assert fond.metres_par_pixel == pytest.approx(0.145 / pixels, rel=0.03)  # à la précision du clic près
     assert vue.outil.nom == "selection"
     f.commandes["annuler"].trigger()
-    assert doc.mecanisme.fond.metres_par_pixel != pytest.approx(0.145 / pixels, rel=0.03)
+    assert doc.mecanisme.fond.metres_par_pixel == avant  # l'annulation rend exactement l'échelle d'avant
 
 
 def test_photo_enregistree_avec_le_projet(fenetre, tmp_path):

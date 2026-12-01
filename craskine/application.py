@@ -214,9 +214,12 @@ def autotest(rapport: Optional[str] = None) -> int:
 
             document = pypdfium2.PdfDocument(rapport_pdf) if ecrit else None
             pages = len(document) if document is not None else 0
+            texte = document[0].get_textpage().get_text_range() if pages else ""
             if document is not None:
                 document.close()
             verifier(pages >= 2, f"rapport PDF ({pages} pages)")
+            # un texte écrit en contours (police non embarquable) ne se sélectionne plus dans le PDF
+            verifier("CRASKINE" in texte and tr("rapport.titre") in texte, "rapport PDF : texte sélectionnable")
         verifier(not traducteur.cles_manquantes, "interface : tous les textes sont traduits")
         fenetre.doc.modifie = False
         fenetre.close()

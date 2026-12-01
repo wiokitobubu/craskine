@@ -45,6 +45,11 @@ from .panneaux.courbes import echelle_robuste, plage_constante
 from .panneaux.validation import detail_du_calcul
 from .theme import theme
 
+POLICES_IMPRESSION = ("Segoe UI", "Arial", "Helvetica Neue", "Helvetica", "Liberation Sans", "DejaVu Sans")
+"""Polices du rapport : des polices statiques que le PDF peut embarquer. Les polices variables de
+l'interface (Bahnschrift, Segoe UI Variable sous Windows) seraient écrites en contours : le texte
+du rapport ne pourrait plus être sélectionné, cherché ni copié."""
+
 LARGEUR_PAGE = 620
 """Largeur utile d'une page A4 (marges de 2 cm) en pixels « 96 dpi » de QTextDocument."""
 
@@ -110,7 +115,7 @@ def dessiner_graphique(
     image.fill(QColor("white"))
     p = QPainter(image)
     p.setRenderHint(QPainter.Antialiasing)
-    police = marque.police(13 * k)
+    police = marque.police(13 * k, familles=POLICES_IMPRESSION)
     p.setFont(police)
     mesure = QFontMetricsF(police)
 
@@ -568,7 +573,7 @@ class Rapport:
         # mise en page à la résolution du PDF : points et pixels « 96 dpi » à leur taille réelle
         document.documentLayout().setPaintDevice(ecrivain)
         document.setDocumentMargin(0)
-        police = QFont(marque.police(13))
+        police = QFont(marque.police(13, familles=POLICES_IMPRESSION))
         police.setPointSizeF(10.0)
         document.setDefaultFont(police)
         for url, image in self.images.items():
@@ -582,7 +587,7 @@ class Rapport:
 
         p = QPainter(ecrivain)
         total = document.pageCount()
-        police_pied = marque.police(10)
+        police_pied = marque.police(10, familles=POLICES_IMPRESSION)
         police_pied.setPointSizeF(8.0)
         for page in range(total):
             if page:
