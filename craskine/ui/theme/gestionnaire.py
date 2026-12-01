@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import re
+from contextlib import contextmanager
 from typing import Dict, Optional
 
 from PySide6.QtCore import QObject, Signal
@@ -120,6 +121,16 @@ class GestionnaireTheme(QObject):
     def basculer(self) -> str:
         self.appliquer("clair" if self.sombre else "sombre")
         return self.nom
+
+    @contextmanager
+    def pour_impression(self):
+        """Couleurs du thème clair le temps d'un dessin (rapport, impression), sans rien restyler à l'écran."""
+        nom, couleurs = self.nom, self.couleurs
+        self.nom, self.couleurs = "clair", charger_palette("clair")
+        try:
+            yield self
+        finally:
+            self.nom, self.couleurs = nom, couleurs
 
     def _palette_qt(self) -> QPalette:
         c = self.couleur

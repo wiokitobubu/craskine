@@ -18,6 +18,7 @@ from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QPoint, QPointF, QSet
 from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QIcon, QImage, QKeySequence, QPainter
 from PySide6.QtSvg import QSvgGenerator
 from PySide6.QtWidgets import (
+    QApplication,
     QDialog,
     QDockWidget,
     QFileDialog,
@@ -287,6 +288,7 @@ class FenetrePrincipale(QMainWindow):
         a("supprimer_photo", lambda: self.doc.supprimer(Ref("fond", "fond")), None, "supprimer")
         a("exporter_image", self.exporter_image, None, "image")
         a("exporter_resultats", lambda: self.exporter_resultats([]), QKeySequence("Ctrl+E"), "tableur")
+        a("rapport", self.exporter_rapport, QKeySequence("Ctrl+Shift+R"), "rapport")
         a("quitter", self.close, QKeySequence("Ctrl+Q"))
 
         a("annuler", self.doc.annuler, QKeySequence.Undo, "annuler")
@@ -363,7 +365,7 @@ class FenetrePrincipale(QMainWindow):
         m["fichier"].addActions([a["enregistrer"], a["enregistrer_sous"]])
         m["fichier"].addSeparator()
         m["fichier"].addAction(a["importer_photo"])
-        m["fichier"].addActions([a["exporter_image"], a["exporter_resultats"]])
+        m["fichier"].addActions([a["exporter_image"], a["exporter_resultats"], a["rapport"]])
         m["fichier"].addSeparator()
         m["fichier"].addAction(a["quitter"])
 
@@ -433,6 +435,7 @@ class FenetrePrincipale(QMainWindow):
         self.barre_principale.addSeparator()
         self.barre_principale.addAction(a["assistant"])
         self.barre_principale.addAction(a["transformer_3d"])
+        self.barre_principale.addAction(a["rapport"])
         espace = QWidget()
         espace.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self.barre_principale.addWidget(espace)
@@ -896,6 +899,28 @@ class FenetrePrincipale(QMainWindow):
             return False
         self.noter("succes", tr("fichier.excel_exporte", nom=os.path.basename(chemin), lignes=lignes, colonnes=len(choisies)))
         return True
+
+    def exporter_rapport(self, chemin: Optional[str] = None) -> bool:
+        """Rapport d'analyse en PDF : schéma, solides, liaisons, mobilité, torseurs, courbes, 3D, diagnostic."""
+        from .rapport import Rapport
+
+        if not chemin:
+            depart = os.path.splitext(self.doc.chemin or tr("fenetre.sans_titre"))[0] + " - " + tr("rapport.fichier") + ".pdf"
+            chemin, _ = QFileDialog.getSaveFileName(self, tr("rapport.dialogue"), depart, "PDF (*.pdf)")
+            if not chemin:
+                return False
+        if not chemin.lower().endswith(".pdf"):
+            chemin += ".pdf"
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            Rapport(self).ecrire_pdf(chemin)
+            reussi = os.path.isfile(chemin) and os.path.getsize(chemin) > 0
+        except OSError:
+            reussi = False
+        finally:
+            QApplication.restoreOverrideCursor()
+        self.noter("succes" if reussi else "erreur", tr("rapport.exporte" if reussi else "rapport.impossible", nom=os.path.basename(chemin)))
+        return reussi
 
     # -------------------------------------------------------------- photo de fond
     def importer_photo(self, chemin: Optional[str] = None) -> bool:

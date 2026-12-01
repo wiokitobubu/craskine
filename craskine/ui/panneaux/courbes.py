@@ -442,9 +442,12 @@ class PanneauCourbes(QWidget):
 
     def _preparer(self) -> None:
         """Remet les courbes de la catégorie en accord avec ses résultats (courbes par défaut au besoin)."""
+        self._accorder()
+        self._remplir_formulaire()
+
+    def _accorder(self) -> None:
         etat, r = self.etat, self.resultats
         if r is None:
-            self._remplir_formulaire()
             return
         if etat.resultats is not r:
             gardees = [c for c in etat.courbes if self._existe(c, r)]
@@ -454,7 +457,6 @@ class PanneauCourbes(QWidget):
             etat.courbes = gardees or self._defaut(r)
             if not gardees:
                 etat.abscisse = self._abscisse_defaut(r)
-        self._remplir_formulaire()
 
     @staticmethod
     def _existe(courbe: Courbe, r: Resultats) -> bool:
@@ -778,6 +780,38 @@ class PanneauCourbes(QWidget):
                 sortie.append(Graphique(", ".join(self.libelle(c, avec_unite=False) for c in choisies)[:80],
                                         self.doc.mecanisme.unites.symbole(dimension), choisies))
         return sortie
+
+    def bandes_pour_rapport(self, categorie: str) -> List[dict]:
+        """Graphiques d'une catégorie pour le rapport : une bande par unité, valeurs dans les unités d'affichage.
+
+        Les courbes sont celles choisies dans le panneau (ou celles par défaut si
+        la catégorie n'a jamais été affichée) ; rien n'est inventé : sans
+        résultat, ou pour une statique en une seule position, la liste est vide.
+        """
+        courante = self.categorie
+        self.categorie = categorie
+        try:
+            r = self.resultats
+            if r is None or self.mode_barres:
+                return []
+            self._accorder()
+            abscisse = self.etat.abscisse if self.etat.abscisse in r.canaux else None
+            temps = abscisse is None
+            x = np.asarray(r.temps) if temps else self._valeurs(abscisse)
+            nom_x = tr("courbes.axe_temps") if temps else self.libelle(abscisse)
+            longueur = self.doc.mecanisme.unites.symbole("longueur")
+            sortie = []
+            for dimension, courbes in self._bandes(r):
+                if dimension == "trajectoire":
+                    series = [(self.nom_courbe(c), c.couleur, self._valeurs(f"{c.base}x"), self._valeurs(f"{c.base}y")) for c in courbes]
+                    sortie.append(dict(series=series, titre_x=f"x ({longueur})", titre_y=f"y ({longueur})", egal=True, temps=False, zones=[]))
+                    continue
+                series = [(self.nom_courbe(c), c.couleur, x, self._valeurs(c.cle)) for c in courbes]
+                sortie.append(dict(series=series, titre_x=nom_x, titre_y=self._symbole(courbes[0].cle), egal=False, temps=temps,
+                                   zones=list(r.zones_singulieres) if temps else []))
+            return sortie
+        finally:
+            self.categorie = courante
 
     def exporter_png(self, chemin: str) -> bool:
         """Image des graphiques affichés, à la résolution de l'écran (double sur écran haute densité)."""

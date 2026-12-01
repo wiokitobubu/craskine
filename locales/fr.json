@@ -134,7 +134,8 @@
     "accueil": "&Accueil",
     "transformer_3d": "Transformer en &3D",
     "outil_trace": "&Tracer une trajectoire",
-    "assistant": "&Assistant de correction"
+    "assistant": "&Assistant de correction",
+    "rapport": "&Rapport d'analyse (PDF)…"
   },
 
   "aide_action": {
@@ -173,7 +174,8 @@
     "accueil": "Page d'accueil : nouveau projet, projets récents, exemples, aide",
     "transformer_3d": "Passe du schéma cinématique 2D à une représentation 3D du mécanisme : les dimensions absentes du schéma vous sont demandées",
     "outil_trace": "Point suivi : cliquez un point d'un solide (articulation, sommet, centre de gravité ou contour) pour tracer sa trajectoire",
-    "assistant": "Analyse la cohérence mécanique du modèle et propose des corrections, chacune vérifiée avant d'être proposée"
+    "assistant": "Analyse la cohérence mécanique du modèle et propose des corrections, chacune vérifiée avant d'être proposée",
+    "rapport": "Enregistre un rapport PDF : schéma, solides, liaisons, mobilité, torseurs, courbes, 3D et diagnostic"
   },
 
   "contexte": {
@@ -1373,5 +1375,82 @@
       "refermer": "Refermer les liaisons (déplacer les solides au plus près)",
       "limiter_duree": "Limiter la durée de l'étude à {duree} s (plage atteignable)"
     }
+  },
+
+  "rapport": {
+    "titre": "Rapport d'analyse",
+    "projet": "Projet",
+    "auteur": "Auteur",
+    "date": "Date",
+    "etude": "Étude",
+    "pesanteur": "pesanteur",
+    "unites": "Unités",
+    "oui": "oui",
+    "non": "non",
+    "schema": "Schéma cinématique",
+    "schema_instant": "Position à t = {t} s.",
+    "solides": "Solides",
+    "liaisons": "Liaisons",
+    "moteurs": "Moteurs",
+    "actions": "Actions mécaniques",
+    "mobilite": "Mobilité et hyperstatisme",
+    "torseurs": "Torseurs des actions de liaison",
+    "torseurs_instant": "Action du solide A sur le solide B, dans le repère global, à t = {t} s.",
+    "torseurs_position": "Action du solide A sur le solide B, dans le repère global, dans la position étudiée.",
+    "courbes": "Courbes",
+    "trajectoires": "Trajectoires des points suivis",
+    "vue3d": "Représentation 3D",
+    "vue3d_a_confirmer": "{n} dimension(s) proposée(s) restent à confirmer : la représentation 3D est indicative.",
+    "a_confirmer": "à confirmer",
+    "diagnostic": "Diagnostic de l'assistant",
+    "sans_resultat": "Aucun calcul n'a encore été lancé sur ce mécanisme : le rapport ne contient ni torseurs ni courbes.",
+    "genere": "Rapport généré par CRASKINE {version}",
+    "fichier": "Rapport",
+    "exporte": "Rapport « {nom} » enregistré.",
+    "impossible": "Impossible d'écrire le rapport « {nom} ».",
+    "dialogue": "Enregistrer le rapport PDF",
+    "action": {
+      "force": "Force",
+      "couple": "Couple",
+      "ressort": "Ressort"
+    },
+    "mob": {
+      "mobilite": "Mobilité m",
+      "pilotee": "Mobilités pilotées par les moteurs",
+      "libre": "Mobilités restantes",
+      "hyperstatisme": "Degré d'hyperstatisme h",
+      "boucles": "Boucles indépendantes",
+      "rang": "rang"
+    },
+    "col": {
+      "solide": "Solide",
+      "bati": "Bâti",
+      "masse": "Masse",
+      "inertie": "Inertie Jz",
+      "points": "Points",
+      "liaison": "Liaison",
+      "type": "Type",
+      "solide_a": "Solide A",
+      "solide_b": "Solide B",
+      "point": "Point",
+      "ddl": "Mob.",
+      "inconnues": "Inc. stat.",
+      "moteur": "Moteur",
+      "loi": "Loi",
+      "parametres": "Paramètres",
+      "actif": "Actif",
+      "action": "Action",
+      "valeur": "Valeur",
+      "grandeur": "Grandeur",
+      "forme": "Forme",
+      "epaisseur": "Épaisseur",
+      "largeur": "Largeur",
+      "couche": "Couche",
+      "confirme": "Confirmé",
+      "gravite": "Gravité",
+      "constat": "Constat",
+      "solides": "Solides A → B"
+    },
+    "page": "page {n} / {total}"
   }
 }

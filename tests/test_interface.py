@@ -1497,3 +1497,87 @@ def test_assistant_apercu_garder_annuler(fenetre):
     assistant.bouton_garder.click()
     traiter()
     assert not assistant.bandeau.isVisible() and "ponctuelle" in [l.type for l in doc.mecanisme.liaisons.values()]
+
+
+# ------------------------------------------------------------ rapport PDF
+
+def _texte_pdf(chemin):
+    import pypdfium2 as pdfium
+
+    document = pdfium.PdfDocument(str(chemin))
+    try:
+        pages = [document[i].get_textpage().get_text_range() for i in range(len(document))]
+    finally:
+        document.close()
+    return pages
+
+
+def test_rapport_pdf_complet(fenetre, tmp_path):
+    """Le rapport reprend schéma, tables, mobilité, torseurs, courbes, trajectoires et 3D, avec un pied de page numéroté."""
+    f, doc = fenetre, fenetre.doc
+    m = B.bielle_manivelle()
+    m.creer_trace("S2", *m.solides["S2"].position_globale(next(iter(m.solides["S2"].points))), "Milieu")
+    doc.nouveau(m)
+    f.transformer_en_3d()
+    calculer(f)
+    chemin = tmp_path / "rapport.pdf"
+    assert f.exporter_rapport(str(chemin))
+    pages = _texte_pdf(chemin)
+    texte = "\n".join(pages)
+    for cle in ("rapport.titre", "rapport.schema", "rapport.solides", "rapport.liaisons", "rapport.moteurs", "rapport.mobilite",
+                "rapport.torseurs", "rapport.courbes", "rapport.trajectoires", "rapport.vue3d"):
+        assert tr(cle) in texte, cle
+    assert "Manivelle" in texte and "Pivot A" in texte and "Milieu" in texte
+    assert tr("rapport.sans_resultat") not in texte
+    assert all(tr("rapport.page", n=i + 1, total=len(pages)) in page for i, page in enumerate(pages))
+    assert not traducteur.cles_manquantes
+
+
+def test_rapport_sans_calcul_sans_valeur_inventee(fenetre, tmp_path):
+    f, doc = fenetre, fenetre.doc
+    doc.nouveau(B.quatre_barres())
+    chemin = tmp_path / "rapport.pdf"
+    assert f.exporter_rapport(str(chemin)[:-4])  # l'extension est ajoutée
+    texte = "\n".join(_texte_pdf(chemin))
+    assert tr("rapport.sans_resultat") in texte and tr("rapport.mobilite") in texte
+    assert tr("rapport.torseurs") not in texte and tr("rapport.courbes") not in texte and tr("rapport.vue3d") not in texte
+
+
+def test_rapport_garde_les_titres_avec_leur_suite(application):
+    """Un titre en bas de page dont l'image passe à la page suivante y est envoyé avec elle."""
+    from PySide6.QtCore import QSizeF, QUrl
+    from PySide6.QtGui import QTextDocument
+    from craskine.ui.rapport import _haut_premiere_ligne, garder_titres_avec_la_suite
+
+    image = QImage(900, 400, QImage.Format_RGB32)
+    image.fill(0)
+    for lignes in range(20, 34):
+        document = QTextDocument()
+        document.addResource(QTextDocument.ImageResource, QUrl("x://image"), image)
+        document.setHtml("".join(f"<p>ligne {i}</p>" for i in range(lignes))
+                         + "<h2>Titre</h2><hr><h3>Sous-titre</h3><p><img src='x://image' width='450' height='200'></p>")
+        document.setPageSize(QSizeF(500, 700))
+        garder_titres_avec_la_suite(document, 700)
+        mise_en_page = document.documentLayout()
+        blocs = []
+        bloc = document.begin()
+        while bloc.isValid():
+            blocs.append(bloc)
+            bloc = bloc.next()
+        titre = next(b for b in blocs if b.text() == "Titre")
+        image_bloc = blocs[-1]
+        page = lambda b: int((_haut_premiere_ligne(mise_en_page, b) + 1.0) // 700)
+        assert page(titre) == page(image_bloc), lignes
+
+
+def test_palette_d_impression_temporaire(application):
+    theme.appliquer("sombre")
+    try:
+        fond_ecran = theme.hex("canevas")
+        with pytest.raises(RuntimeError):
+            with theme.pour_impression():
+                assert not theme.sombre and theme.hex("canevas") != fond_ecran
+                raise RuntimeError
+        assert theme.sombre and theme.hex("canevas") == fond_ecran
+    finally:
+        theme.appliquer("clair")
