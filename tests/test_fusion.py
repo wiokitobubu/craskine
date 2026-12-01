@@ -15,7 +15,7 @@ import pytest
 from craskine.calcul import analyser_topologie, lancer_etude
 from craskine.fichiers import ErreurLecture, charger, depuis_json, vers_json
 from craskine.fichiers.import_web import est_projet_web
-from craskine.modele import bibliotheque as B
+from craskine.modele import Mecanisme, bibliotheque as B
 
 DONNEES = Path(__file__).resolve().parent / "donnees" / "craskine_1_1"
 
@@ -281,3 +281,73 @@ def test_pdf_rendu_en_image(tmp_path, application):
     faux.write_bytes(b"pas un pdf")
     with pytest.raises(ValueError):
         rendre_page(str(faux))
+
+
+# ------------------------------------------------ esquisse et cotations de contrôle
+
+def test_contour_ferme_et_points_de_construction():
+    m = Mecanisme()
+    carre = m.creer_barre([(0, 0), (0.1, 0), (0.1, 0.1), (0, 0.1)], ferme=True)
+    assert len(carre.points) == 4 and len(carre.segments) == 4
+    arc = m.creer_barre([(0.2, 0), (0.21, 0.01), (0.22, 0.02), (0.23, 0.0)], auxiliaires=(1, 2))
+    noms = [p.nom for p in arc.points.values()]
+    assert [p.auxiliaire for p in arc.points.values()] == [False, True, True, False]
+    assert noms[1:3] == [f"{noms[0]}·1", f"{noms[0]}·2"]  # nommés d'après le point qui précède
+    assert noms[3] == chr(ord(noms[0]) + 1)  # les points de construction ne consomment pas de lettre
+    relu = depuis_json(vers_json(m, horodatage="h")).mecanisme
+    assert relu == m and [p.auxiliaire for p in relu.solides[arc.id].points.values()] == [False, True, True, False]
+
+
+def test_cotation_de_controle_mesure_la_course_du_piston():
+    """Entre l'axe de la manivelle et l'axe du piston : de L − r à L + r au cours d'un tour."""
+    from craskine.modele.cotations import longueurs, plage
+
+    m = B.bielle_manivelle()
+    piston = next(s for s in m.solides.values() if s.nom == "Piston")
+    pivot_bielle_piston = next(l for l in m.liaisons.values() if l.type == "pivot" and piston.id in (l.solide_a, l.solide_b))
+    point_piston = pivot_bielle_piston.point_a if pivot_bielle_piston.solide_a == piston.id else pivot_bielle_piston.point_b
+    cote = m.creer_cotation(("S0", 0.0, 0.0), (piston.id, *piston.position_globale(point_piston)))
+    assert cote.nom == "Cote 1" and cote.solide_b == piston.id
+    m.etude.type = "cinematique"
+    resultats = lancer_etude(m)
+    r = math.hypot(*m.solides["S1"].position_globale(next(p for p in m.solides["S1"].points if p != "P1")))
+    bas, haut = plage(resultats, m, cote)
+    course = haut - bas
+    assert course == pytest.approx(2 * r, rel=1e-6)  # la course d'un bielle-manivelle centré vaut 2r
+    assert longueurs(resultats, m, cote).size == resultats.nb_instants
+    # la cote est enregistrée avec le projet ; un solide supprimé emporte ses cotes
+    relu = depuis_json(vers_json(m, horodatage="h"))
+    assert relu.mecanisme.cotations == m.cotations and not relu.rapport.diagnostics
+    m.supprimer_solide(piston.id)
+    assert not m.cotations
+
+
+def test_cotation_abimee_ignoree_sans_perdre_le_projet():
+    m = B.quatre_barres()
+    m.creer_cotation(("S0", 0, 0), ("S1", 0.01, 0.02))
+    document = json.loads(vers_json(m, horodatage="h"))
+    document["cotations"].append({"id": "D9", "a": {"solide": "S42", "x": 0, "y": 0}, "b": {"solide": "S1", "x": 0, "y": 0}})
+    document["cotations"].append({"id": "D1", "a": {"solide": "S1", "x": 0, "y": 0}, "b": {"solide": "S1", "x": 1, "y": 0}})  # id en double
+    relu = depuis_json(json.dumps(document))
+    assert list(relu.mecanisme.cotations) == ["D1"]
+    assert relu.rapport.codes().count("cotation_ignoree") == 2
+
+
+def test_projet_craskine_1_avec_arc_et_cotation():
+    modele = {
+        "bodies": [
+            {"id": 1, "name": "Bâti", "ground": True, "shapes": [{"t": "line", "a": [-0.1, 0], "b": [0.3, 0]}]},
+            {"id": 2, "name": "Came", "m": 1, "J": 0.01, "g": [0, 0],
+             "shapes": [{"t": "arc", "c": [0, 0], "r": 0.04, "a0": 0, "a1": math.pi}]},
+        ],
+        "joints": [{"id": 1, "type": "rev", "a": 1, "b": 2, "p": [0, 0]}],
+        "dims": [{"id": 1, "a": [0, 0], "b": [0.3, 0]}, {"id": 2, "a": [0, 0], "b": [0, 0]}],
+    }
+    resultat = depuis_json(json.dumps(modele))
+    m = resultat.mecanisme
+    came = next(s for s in m.solides.values() if s.nom == "Came")
+    visibles = [p for p in came.points.values() if not p.auxiliaire]
+    assert len(visibles) == 3 and len(came.points) > 5  # les extrémités de l'arc et le pivot ; le reste : construction
+    (cote,) = m.cotations.values()
+    assert (cote.solide_a, cote.solide_b) == ("S0", "S0") and math.hypot(cote.xb - cote.xa, cote.yb - cote.ya) == pytest.approx(0.3)
+    assert "cotation_ignoree" in resultat.rapport.codes()

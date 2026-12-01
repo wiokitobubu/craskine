@@ -347,8 +347,16 @@ class VueSchema(QWidget):
                 d = _distance_segment(position, a, b)
                 if d <= 8.0 and ecart(a) > 9.0 and ecart(b) > 9.0:
                     actions.append((d, Ref("action", action.id)))
+        for cote in m.cotations.values():
+            geometrie = self.rendu.geometrie_cotation(self.ecran, cote)
+            if geometrie is not None:
+                d = _distance_segment(position, geometrie[2], geometrie[3])
+                if d <= 6.0:
+                    actions.append((d, Ref("cotation", cote.id)))
         for solide in m.solides.values():
-            for point_id in solide.points:
+            for point_id, point in solide.points.items():
+                if point.auxiliaire:
+                    continue
                 d = ecart(self.ecran(*doc.position(solide.id, point_id)))
                 if d <= 9.0:
                     points.append((d, Ref("point", solide.id, point_id)))

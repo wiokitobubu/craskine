@@ -469,6 +469,31 @@ class Rapport:
             [tr("trajectoires.colonne.point"), tr("trajectoires.colonne.solide"), f"x ({lo})", f"y ({lo})", f"v ({vi})",
              f"{tr('trajectoires.colonne.parcours')} ({lo})"], lignes, "  dddd")
 
+    def cotations(self) -> str:
+        from ..modele.cotations import plage
+
+        m = self.m
+        if not m.cotations:
+            return ""
+        mouvement = self.doc.resultats is not None and self.doc.resultats.nb_instants > 1
+        lignes = []
+        for cote in m.cotations.values():
+            if cote.solide_a not in m.solides or cote.solide_b not in m.solides:
+                continue
+            maintenant = math.dist(self.doc.vers_global(cote.solide_a, cote.xa, cote.ya), self.doc.vers_global(cote.solide_b, cote.xb, cote.yb))
+            ligne = [_e(cote.nom), f"{_e(m.solides[cote.solide_a].nom)} → {_e(m.solides[cote.solide_b].nom)}", self._l(maintenant)]
+            if mouvement:
+                etendue = plage(self.doc.resultats, m, cote)
+                ligne += [self._l(etendue[0]), self._l(etendue[1])] if etendue else ["—", "—"]
+            lignes.append(ligne)
+        if not lignes:
+            return ""
+        lo = _e(m.unites.symbole("longueur"))
+        entetes = [tr("rapport.col.cotation"), tr("rapport.col.solides"), f"{tr('rapport.col.longueur')} ({lo})"]
+        if mouvement:
+            entetes += [f"{tr('rapport.col.minimum')} ({lo})", f"{tr('rapport.col.maximum')} ({lo})"]
+        return self._section(tr("rapport.cotations")) + _table(entetes, lignes, "  ddd") + f"<p style='color:{GRIS}'>{_e(tr('proprietes.cotation.note'))}</p>"
+
     def vue3d(self) -> str:
         modele = self.m.modele3d
         if modele is None:
@@ -518,7 +543,7 @@ class Rapport:
             corps += [self.torseurs(), self.courbes()]
         else:
             corps.append(f"<p style='color:{GRIS}'><i>{_e(tr('rapport.sans_resultat'))}</i></p>")
-        corps += [self.trajectoires(), self.vue3d(), self.diagnostic()]
+        corps += [self.trajectoires(), self.cotations(), self.vue3d(), self.diagnostic()]
         pied = (f"<p align='center' style='color:{GRIS}; margin-top:24px'>{_e(tr('rapport.genere', version=__version__))}"
                 f"<br><i>{_e(marque.NOM)} : {_e(marque.DEVISE)}</i></p>")
         return (f"<html><body style='color:{ENCRE}; font-size:10pt'>" + "".join(c for c in corps if c) + pied + "</body></html>")

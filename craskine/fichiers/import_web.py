@@ -104,8 +104,14 @@ def _ajouter_formes(m: Mecanisme, solide_id: str, formes: List[Any], rapport: Ra
             continue
         precedent = None
         premier = None
-        for x, y in sommets:
+        arc = forme.get("t") == "arc"
+        for k, (x, y) in enumerate(sommets):
+            existants = set(m.solide(solide_id).points)
             point = m._point_en(solide_id, x, y, 1e-9, None)
+            if arc and 0 < k < len(sommets) - 1 and point.id not in existants and premier is not None:
+                # sommet intermédiaire d'un arc : point de construction, sans pastille ni lettre
+                point.auxiliaire = True
+                point.nom = f"{premier.nom}·{k}"
             if precedent is not None and precedent.id != point.id:
                 m.solide(solide_id).ajouter_segment(precedent.id, point.id)
             premier = premier or point
@@ -238,6 +244,14 @@ def convertir(donnees: Dict[str, Any], tolerant: bool = False):
             m.creer_force(solide, point.id, fx, fy, nom=str(f.get("name") or "")[:80] or None)
         if c:
             m.creer_couple(solide, c)
+
+    for i, d in enumerate(modele.get("dims") or []):
+        # cotations de contrôle de CRASKINE 1.1 : deux points du plan, fixes
+        a, b = (_point(d.get("a")), _point(d.get("b"))) if isinstance(d, dict) else (None, None)
+        if a is None or b is None or math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-12:
+            rapport.avertissement("cotation_ignoree", f"dims[{i}]")
+            continue
+        m.creer_cotation((ID_BATI, a[0], a[1]), (ID_BATI, b[0], b[1]))
 
     m.etude.pesanteur = bool(donnees.get("gv", 1))
     if donnees.get("mode") == "stat":

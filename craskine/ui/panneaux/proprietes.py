@@ -156,6 +156,8 @@ class PanneauProprietes(QWidget):
             self._moteur(ref)
         elif ref.genre == "fond":
             self._fond()
+        elif ref.genre == "cotation":
+            self._cotation(ref)
         disposition.addStretch(1)
         self._zone.setWidget(conteneur)
         self._cle = self._structure()
@@ -854,6 +856,37 @@ class PanneauProprietes(QWidget):
         self._bouton(tr("proprietes.fond.deplacer"), lambda: self.outil_demande.emit("photo")).setIcon(icone("deplacer", taille=16))
         self._bouton(tr("proprietes.fond.detecter"), self.detection_demandee.emit).setIcon(icone("detecter", taille=16))
         supprimer = self._bouton(tr("proprietes.fond.supprimer"), lambda: doc.supprimer(Ref("fond", "fond")))
+        supprimer.setIcon(icone("supprimer", taille=16))
+
+    # --------------------------------------------------------------- cotation
+    def _cotation(self, ref: Ref) -> None:
+        """Cotation de contrôle : la mesure à l'instant affiché et, sur des résultats, sa plage au cours du mouvement."""
+        from ...modele.cotations import plage
+
+        doc = self.doc
+        c = lambda: doc.mecanisme.cotations[ref.id]  # noqa: E731
+        m = doc.mecanisme
+        cote = c()
+        extremites = " → ".join(m.solides[sid].nom for sid in (cote.solide_a, cote.solide_b))
+        self._titre(tr("proprietes.cotation.titre"), extremites)
+        self._texte(tr("champ.nom"), lambda: c().nom, lambda v: setattr(c(), "nom", v or c().nom))
+        unites = m.unites
+
+        def mesure() -> str:
+            if ref.id not in doc.mecanisme.cotations:
+                return ""
+            k = c()
+            return unites.formater(math.dist(doc.vers_global(k.solide_a, k.xa, k.ya), doc.vers_global(k.solide_b, k.xb, k.yb)), "longueur", 5)
+
+        self._lecture(tr("proprietes.cotation.longueur"), mesure)
+        etendue = plage(doc.resultats, m, cote)
+        if etendue is not None and doc.resultats.nb_instants > 1:
+            self._lecture(tr("proprietes.cotation.minimum"), lambda: unites.formater(etendue[0], "longueur", 5))
+            self._lecture(tr("proprietes.cotation.maximum"), lambda: unites.formater(etendue[1], "longueur", 5))
+            self._lecture(tr("proprietes.cotation.course"), lambda: unites.formater(etendue[1] - etendue[0], "longueur", 5))
+        self._nombre(tr("proprietes.cotation.decalage"), "longueur", lambda: c().decalage, lambda v: setattr(c(), "decalage", v))
+        self._note(tr("proprietes.cotation.note"))
+        supprimer = self._bouton(tr("proprietes.cotation.supprimer"), lambda: doc.supprimer(ref))
         supprimer.setIcon(icone("supprimer", taille=16))
 
     # ------------------------------------------------------------------ moteur

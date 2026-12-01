@@ -181,6 +181,7 @@ class Rendu:
             self._centres_gravite(p, ecran)
         self._actions(p, ecran)
         self._traces(p, ecran)
+        self._cotations(p, ecran)
         if doc.resultats is not None:
             if self.options["vitesses"]:
                 self._vitesses(p, ecran)
@@ -360,9 +361,11 @@ class Rendu:
         for solide in m.solides.values():
             couleur = QColor(solide.couleur)
             for point in solide.points.values():
-                c = ecran(*doc.position(solide.id, point.id))
                 choisi = self._selectionne("point", solide.id, point.id)
                 survole = self._survole("point", solide.id, point.id)
+                if point.auxiliaire and not (choisi or survole or (solide.id, point.id) in lies):
+                    continue  # point de construction d'un arc : seul le contour se voit
+                c = ecran(*doc.position(solide.id, point.id))
                 if solide.bati and (solide.id, point.id) not in lies:
                     self._ancrage(p, c)
                 if choisi or survole:
@@ -710,6 +713,76 @@ class Rendu:
             p.drawPolygon(losange)
             p.setPen(couleur)
             p.drawText(QPointF(centre.x() + 9, centre.y() - 7), trace.nom)
+
+    # -------------------------------------------------------- cotations
+    def geometrie_cotation(self, ecran: Ecran, cote) -> Optional[Tuple[QPointF, QPointF, QPointF, QPointF]]:
+        """(A, B, A', B') à l'écran : les extrémités mesurées et la ligne de cote, décalée sur la gauche de A → B."""
+        doc = self.doc
+        m = doc.mecanisme
+        if cote.solide_a not in m.solides or cote.solide_b not in m.solides:
+            return None
+        a = ecran(*doc.vers_global(cote.solide_a, cote.xa, cote.ya))
+        b = ecran(*doc.vers_global(cote.solide_b, cote.xb, cote.yb))
+        dx, dy = b.x() - a.x(), b.y() - a.y()
+        longueur = math.hypot(dx, dy)
+        if longueur < 1e-6:
+            return a, b, a, b
+        if cote.decalage:
+            echelle = abs(ecran(1.0, 0.0).x() - ecran(0.0, 0.0).x())
+            decalage = cote.decalage * echelle
+        else:
+            decalage = 22.0
+        # à l'écran, y descend : la gauche de A → B dans le plan est (dy, -dx) / L
+        nx, ny = dy / longueur * decalage, -dx / longueur * decalage
+        return a, b, QPointF(a.x() + nx, a.y() + ny), QPointF(b.x() + nx, b.y() + ny)
+
+    def _cotations(self, p: QPainter, ecran: Ecran) -> None:
+        """Cotations de contrôle : lignes d'attache, ligne de cote fléchée, valeur à l'instant affiché."""
+        doc = self.doc
+        unites = doc.mecanisme.unites
+        for cote in doc.mecanisme.cotations.values():
+            geometrie = self.geometrie_cotation(ecran, cote)
+            if geometrie is None:
+                continue
+            a, b, a2, b2 = geometrie
+            choisie = self._selectionne("cotation", cote.id)
+            survolee = self._survole("cotation", cote.id)
+            couleur = QColor("#d9902f") if choisie else QColor("#8fb8ee" if theme.sombre else "#2f5f9e")
+            if survolee and not choisie:
+                couleur = couleur.lighter(125) if theme.sombre else couleur.darker(125)
+            dx, dy = b2.x() - a2.x(), b2.y() - a2.y()
+            longueur = math.hypot(dx, dy)
+            if longueur < 1e-6:
+                continue
+            ux, uy = dx / longueur, dy / longueur
+            # lignes d'attache, prolongées un peu au-delà de la ligne de cote
+            p.setPen(_plume(couleur, 1.0))
+            for depart, arrivee in ((a, a2), (b, b2)):
+                ex, ey = arrivee.x() - depart.x(), arrivee.y() - depart.y()
+                n = math.hypot(ex, ey) or 1.0
+                p.drawLine(QPointF(depart.x() + ex / n * 3.0, depart.y() + ey / n * 3.0), QPointF(arrivee.x() + ex / n * 5.0, arrivee.y() + ey / n * 5.0))
+            p.setPen(_plume(couleur, 2.0 if choisie else 1.3))
+            p.drawLine(a2, b2)
+            p.setPen(Qt.NoPen)
+            p.setBrush(couleur)
+            fleche = min(9.0, longueur / 3.0)
+            for pointe, sens in ((a2, 1.0), (b2, -1.0)):
+                base = QPointF(pointe.x() + sens * ux * fleche, pointe.y() + sens * uy * fleche)
+                p.drawPolygon(QPolygonF([pointe, QPointF(base.x() - uy * 3.2, base.y() + ux * 3.2), QPointF(base.x() + uy * 3.2, base.y() - ux * 3.2)]))
+            # valeur, lisible dans le sens de la lecture
+            valeur = math.dist(doc.vers_global(cote.solide_a, cote.xa, cote.ya), doc.vers_global(cote.solide_b, cote.xb, cote.yb))
+            texte = unites.formater(valeur, "longueur", 4)
+            angle = math.degrees(math.atan2(dy, dx))
+            if angle > 90.0 or angle <= -90.0:
+                angle -= 180.0 if angle > 0 else -180.0
+            milieu = QPointF((a2.x() + b2.x()) / 2.0, (a2.y() + b2.y()) / 2.0)
+            self._police(p, 10.0, choisie)
+            largeur_texte = p.fontMetrics().horizontalAdvance(texte)
+            p.save()
+            p.translate(milieu)
+            p.rotate(angle)
+            self._texte(p, QPointF(-largeur_texte / 2.0, -5.0), texte, couleur, 10.0, choisie)
+            p.restore()
 
     def _trajectoires(self, p: QPainter, ecran: Ecran) -> None:
         for solide in self.doc.mecanisme.solides_mobiles():

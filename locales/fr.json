@@ -135,7 +135,11 @@
     "transformer_3d": "Transformer en &3D",
     "outil_trace": "&Tracer une trajectoire",
     "assistant": "&Assistant de correction",
-    "rapport": "&Rapport d'analyse (PDF)…"
+    "rapport": "&Rapport d'analyse (PDF)…",
+    "outil_rectangle": "&Rectangle",
+    "outil_polygone": "&Polygone régulier",
+    "outil_arc": "&Arc",
+    "outil_cotation": "&Cotation de contrôle"
   },
 
   "aide_action": {
@@ -175,7 +179,11 @@
     "transformer_3d": "Passe du schéma cinématique 2D à une représentation 3D du mécanisme : les dimensions absentes du schéma vous sont demandées",
     "outil_trace": "Point suivi : cliquez un point d'un solide (articulation, sommet, centre de gravité ou contour) pour tracer sa trajectoire",
     "assistant": "Analyse la cohérence mécanique du modèle et propose des corrections, chacune vérifiée avant d'être proposée",
-    "rapport": "Enregistre un rapport PDF : schéma, solides, liaisons, mobilité, torseurs, courbes, 3D et diagnostic"
+    "rapport": "Enregistre un rapport PDF : schéma, solides, liaisons, mobilité, torseurs, courbes, 3D et diagnostic",
+    "outil_rectangle": "Rectangle : cliquez deux coins opposés (un nouveau solide à contour fermé)",
+    "outil_polygone": "Polygone régulier : cliquez le centre puis un sommet ; touches 3 à 9 pour le nombre de côtés",
+    "outil_arc": "Arc : cliquez le centre, le début de l'arc, puis sa fin (sens trigonométrique)",
+    "outil_cotation": "Cotation de contrôle : mesure la distance entre deux points, sans rien imposer au mécanisme"
   },
 
   "contexte": {
@@ -189,7 +197,8 @@
     "liaisons": "Liaisons",
     "actions": "Actions mécaniques",
     "moteurs": "Moteurs",
-    "fond": "Photo de fond"
+    "fond": "Photo de fond",
+    "cotations": "Cotations de contrôle"
   },
 
   "outil": {
@@ -275,6 +284,30 @@
       "aide": "Cliquez un point d'un solide mobile : sa trajectoire se tracera pendant l'animation.",
       "aucun_solide": "Cliquez sur un solide mobile (le bâti ne bouge pas).",
       "cree": "Point suivi « {nom} » sur {solide} : sa trajectoire se trace pendant l'animation (onglet Trajectoires)."
+    },
+    "rectangle": {
+      "aide": "Cliquez un premier coin du rectangle.",
+      "suite1": "Cliquez le coin opposé (clic droit ou Échap pour abandonner).",
+      "cree": "Rectangle créé : un solide à quatre sommets. Ajoutez ses liaisons.",
+      "trop_petit": "Rectangle trop petit : cliquez deux coins distincts."
+    },
+    "polygone": {
+      "aide": "Cliquez le centre du polygone régulier, puis un sommet. Touches 3 à 9, + et − : nombre de côtés.",
+      "suite1": "Cliquez un sommet du polygone à {n} côtés (touches 3 à 9 pour en changer).",
+      "cotes": "Polygone à {n} côtés.",
+      "cree": "Polygone régulier à {n} côtés créé."
+    },
+    "arc": {
+      "aide": "Cliquez le centre de l'arc.",
+      "suite1": "Cliquez le début de l'arc : il fixe le rayon.",
+      "suite2": "Cliquez la fin de l'arc (sens trigonométrique).",
+      "cree": "Arc de {angle}° créé.",
+      "trop_petit": "Arc trop petit : éloignez le début du centre et ouvrez l'arc."
+    },
+    "cotation": {
+      "aide": "Cliquez le premier point à coter : un point d'un solide (la cote le suivra) ou un point du plan.",
+      "suite": "Cliquez le second point.",
+      "cree": "« {nom} » créée : elle mesure la distance, sans la piloter."
     }
   },
 
@@ -463,6 +496,16 @@
       "deplacer": "Déplacer la photo",
       "detecter": "Détecter les formes…",
       "supprimer": "Supprimer la photo"
+    },
+    "cotation": {
+      "titre": "Cotation de contrôle",
+      "longueur": "Longueur affichée",
+      "minimum": "Minimum au cours du mouvement",
+      "maximum": "Maximum au cours du mouvement",
+      "course": "Variation (max − min)",
+      "decalage": "Décalage de la cote",
+      "note": "Une cotation de contrôle mesure la géométrie ; elle n'est pas une contrainte pilotante. Chaque extrémité suit le solide auquel elle est attachée. Décalage 0 : placement automatique.",
+      "supprimer": "Supprimer la cotation"
     }
   },
 
@@ -929,7 +972,8 @@
       "aucun_solide_web": "le projet ne contient aucun solide.",
       "modele_3d_ignore": "la section de la représentation 3D est illisible : elle est ignorée, le reste du projet est ouvert.",
       "modele_3d_element_ignore": "dimensions 3D invalides ou d'un élément inconnu : ignorées (elles seront proposées à nouveau).",
-      "point_suivi_ignore": "point suivi invalide ou sur un solide inconnu : ignoré."
+      "point_suivi_ignore": "point suivi invalide ou sur un solide inconnu : ignoré.",
+      "cotation_ignoree": "cotation invalide ou sur un solide inconnu : ignorée."
     },
     "modele_ouvert": "Nouveau projet à partir du modèle « {nom} ».",
     "filtre_excel": "Classeur Excel (*.xlsx)",
@@ -1449,8 +1493,13 @@
       "confirme": "Confirmé",
       "gravite": "Gravité",
       "constat": "Constat",
-      "solides": "Solides A → B"
+      "solides": "Solides A → B",
+      "cotation": "Cotation",
+      "longueur": "Longueur",
+      "minimum": "Minimum",
+      "maximum": "Maximum"
     },
-    "page": "page {n} / {total}"
+    "page": "page {n} / {total}",
+    "cotations": "Cotations de contrôle"
   }
 }

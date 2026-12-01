@@ -34,7 +34,8 @@ def mecanisme_vers_dict(mecanisme: Mecanisme, horodatage: Optional[str] = None) 
                 "bati": solide.bati,
                 "couleur": solide.couleur,
                 "pose": {"x": solide.pose.x, "y": solide.pose.y, "angle": solide.pose.angle},
-                "points": [{"id": p.id, "nom": p.nom, "x": p.x, "y": p.y} for p in solide.points.values()],
+                "points": [dict({"id": p.id, "nom": p.nom, "x": p.x, "y": p.y}, **({"auxiliaire": True} if p.auxiliaire else {}))
+                           for p in solide.points.values()],
                 "segments": [[a, b] for a, b in solide.segments],
                 "inertie": {
                     "masse": solide.inertie.masse,
@@ -116,6 +117,12 @@ def mecanisme_vers_dict(mecanisme: Mecanisme, horodatage: Optional[str] = None) 
     if mecanisme.traces:
         document["points_suivis"] = [
             {"id": t.id, "solide": t.solide, "x": t.x, "y": t.y, "nom": t.nom, "couleur": t.couleur} for t in mecanisme.traces.values()
+        ]
+    if mecanisme.cotations:
+        document["cotations"] = [
+            {"id": c.id, "nom": c.nom, "a": {"solide": c.solide_a, "x": c.xa, "y": c.ya}, "b": {"solide": c.solide_b, "x": c.xb, "y": c.yb},
+             "decalage": c.decalage}
+            for c in mecanisme.cotations.values()
         ]
     if mecanisme.modele3d is not None:
         m3 = mecanisme.modele3d

@@ -11,7 +11,7 @@ import math
 from typing import TYPE_CHECKING, Dict, List, Optional, Set, Tuple, Type
 
 from PySide6.QtCore import QPointF, Qt
-from PySide6.QtGui import QAction, QColor, QPainter, QPen
+from PySide6.QtGui import QAction, QColor, QPainter, QPen, QPolygonF
 from PySide6.QtWidgets import QInputDialog, QMenu
 
 from ...calcul import SystemeMecanique, glisser, refermer, residu_de_fermeture
@@ -1123,6 +1123,294 @@ class OutilTrace(Outil):
         self._survoler(evenement)
 
 
+# ------------------------------------------------ formes d'esquisse (CRASKINE 1.1)
+
+def creer_solide_dessine(vue: "VueSchema", sommets: List[Tuple[float, float]], ferme: bool = False, auxiliaires=()) -> str:
+    """Nouveau solide le long des sommets (pivots automatiques sur les points existants, comme l'outil Barre)."""
+    auxiliaires = set(auxiliaires)
+    tolerance = vue.pixels(2.0)
+    with vue.doc.modification() as m:
+        voisins = [[] if i in auxiliaires else [(s.id, p.id) for s, p in m.points_en(x, y, tolerance) if not p.auxiliaire]
+                   for i, (x, y) in enumerate(sommets)]
+        solide = m.creer_barre(sommets, ferme=ferme, auxiliaires=auxiliaires)
+        if vue.pivots_automatiques:
+            for point_id, autres in zip(list(solide.points), voisins):
+                if autres:
+                    autre = next((a for a in autres if a[0] == ID_BATI), autres[0])
+                    m.creer_liaison("pivot", autre[0], autre[1], solide.id, point_id)
+    vue.doc.selectionner(Ref("solide", solide.id))
+    return solide.id
+
+
+class _OutilEsquisse(Outil):
+    """Base des formes posées par clics successifs ; Échap ou clic droit abandonne."""
+
+    curseur = Qt.CrossCursor
+    CLICS = 2
+
+    def __init__(self, vue: "VueSchema") -> None:
+        super().__init__(vue)
+        self.clics: List[Tuple[float, float]] = []
+        self._pointeur: Optional[Tuple[float, float]] = None
+
+    def presse(self, evenement, x, y):
+        position = self.vue.aimanter(x, y)
+        if self.clics and math.hypot(position[0] - self.clics[-1][0], position[1] - self.clics[-1][1]) < self.vue.pixels(3.0):
+            return
+        self.clics.append(position)
+        if len(self.clics) >= self.CLICS:
+            clics, self.clics = self.clics, []
+            self.terminer(clics)
+        else:
+            self.vue.signaler(f"outil.{self.nom}.suite{len(self.clics)}", **self.parametres_message())
+
+    def deplace(self, evenement, x, y):
+        self._pointeur = self.vue.aimanter(x, y)
+
+    def clic_droit(self, evenement, x, y) -> bool:
+        if self.clics:
+            self.annuler()
+            self.vue.signaler(self.cle_aide)
+            return True
+        return False
+
+    def annuler(self) -> bool:
+        actif = bool(self.clics)
+        self.clics = []
+        return actif
+
+    def parametres_message(self) -> Dict[str, object]:
+        return {}
+
+    def terminer(self, clics: List[Tuple[float, float]]) -> None:
+        raise NotImplementedError
+
+    def contour(self, clics: List[Tuple[float, float]]) -> List[Tuple[float, float]]:
+        """Sommets de la forme pour les clics donnés (le dernier peut être le pointeur, pour l'aperçu)."""
+        return []
+
+    def _legende(self, p: QPainter, texte: str) -> None:
+        if self._pointeur is None or not texte:
+            return
+        fin = self.vue.ecran(*self._pointeur)
+        p.setPen(theme.couleur("texte"))
+        p.drawText(QPointF(fin.x() + 14.0, fin.y() + 18.0), texte)
+
+    def dessiner(self, p: QPainter) -> None:
+        vue = self.vue
+        if self._pointeur is not None:
+            self._apercu(p, 1.4)
+            p.drawEllipse(vue.ecran(*self._pointeur), 5.0, 5.0)
+        if not self.clics or self._pointeur is None:
+            return
+        sommets = self.contour(self.clics + [self._pointeur])
+        if len(sommets) >= 2:
+            self._apercu(p, 3.0)
+            polygone = QPolygonF([vue.ecran(*q) for q in sommets])
+            if self.ferme:
+                p.drawPolygon(polygone)
+            else:
+                p.drawPolyline(polygone)
+        self._apercu(p, 1.2, pointille=True)
+        for a in self.clics:
+            p.drawEllipse(vue.ecran(*a), 4.0, 4.0)
+
+    ferme = True
+
+
+class OutilRectangle(_OutilEsquisse):
+    """Rectangle : deux coins opposés. Le solide a quatre sommets, reliés en contour fermé."""
+
+    nom = "rectangle"
+
+    def contour(self, clics):
+        (x1, y1), (x2, y2) = clics[0], clics[-1]
+        return [(x1, y1), (x2, y1), (x2, y2), (x1, y2)]
+
+    def terminer(self, clics):
+        (x1, y1), (x2, y2) = clics
+        if abs(x2 - x1) < self.vue.pixels(3.0) or abs(y2 - y1) < self.vue.pixels(3.0):
+            self.vue.signaler("outil.rectangle.trop_petit")
+            return
+        creer_solide_dessine(self.vue, self.contour(clics), ferme=True)
+        self.vue.signaler("outil.rectangle.cree")
+
+    def dessiner(self, p):
+        super().dessiner(p)
+        if self.clics and self._pointeur is not None:
+            unites = self.doc.mecanisme.unites
+            (x1, y1), (x2, y2) = self.clics[0], self._pointeur
+            self._legende(p, f"{unites.formater(abs(x2 - x1), 'longueur', 4)} × {unites.formater(abs(y2 - y1), 'longueur', 4)}")
+
+
+class OutilPolygone(_OutilEsquisse):
+    """Polygone régulier : le centre, puis un sommet. Les touches 3 à 9 (ou + et −) changent le nombre de côtés."""
+
+    nom = "polygone"
+
+    def __init__(self, vue: "VueSchema") -> None:
+        super().__init__(vue)
+        self.cotes = 6
+
+    def parametres_message(self) -> Dict[str, object]:
+        return {"n": self.cotes}
+
+    def contour(self, clics):
+        (cx, cy), (sx, sy) = clics[0], clics[-1]
+        rayon, depart = math.hypot(sx - cx, sy - cy), math.atan2(sy - cy, sx - cx)
+        return [(cx + rayon * math.cos(depart + 2.0 * math.pi * k / self.cotes), cy + rayon * math.sin(depart + 2.0 * math.pi * k / self.cotes))
+                for k in range(self.cotes)]
+
+    def touche(self, evenement) -> bool:
+        texte = evenement.text()
+        if texte in "3456789" and texte:
+            self.cotes = int(texte)
+        elif texte in ("+", "=") and texte:
+            self.cotes = min(24, self.cotes + 1)
+        elif texte == "-" and self.cotes > 3:
+            self.cotes -= 1
+        else:
+            return False
+        self.vue.signaler("outil.polygone.cotes", n=self.cotes)
+        self.vue.update()
+        return True
+
+    def terminer(self, clics):
+        (cx, cy), (sx, sy) = clics
+        if math.hypot(sx - cx, sy - cy) < self.vue.pixels(3.0):
+            return
+        creer_solide_dessine(self.vue, self.contour(clics), ferme=True)
+        self.vue.signaler("outil.polygone.cree", n=self.cotes)
+
+    def dessiner(self, p):
+        super().dessiner(p)
+        if self.clics and self._pointeur is not None:
+            unites = self.doc.mecanisme.unites
+            (cx, cy), (sx, sy) = self.clics[0], self._pointeur
+            self._legende(p, f"{self.cotes} × {unites.formater(2.0 * math.hypot(sx - cx, sy - cy) * math.sin(math.pi / self.cotes), 'longueur', 4)}")
+
+
+ARC_PAS = math.radians(10.0)
+"""Écart angulaire maximal entre deux sommets d'un arc (points de construction)."""
+
+
+class OutilArc(_OutilEsquisse):
+    """Arc : le centre, le début (qui fixe le rayon), puis la fin, dans le sens trigonométrique."""
+
+    nom = "arc"
+    CLICS = 3
+    ferme = False
+
+    @staticmethod
+    def balayage(clics) -> Tuple[float, float, float]:
+        """(rayon, angle de départ, ouverture ∈ ]0, 2π[) de l'arc défini par les clics."""
+        (cx, cy), (dx, dy) = clics[0], clics[1]
+        rayon, depart = math.hypot(dx - cx, dy - cy), math.atan2(dy - cy, dx - cx)
+        if len(clics) < 3:
+            return rayon, depart, 0.0
+        fin = math.atan2(clics[2][1] - cy, clics[2][0] - cx)
+        ouverture = (fin - depart) % (2.0 * math.pi)
+        return rayon, depart, ouverture
+
+    def contour(self, clics):
+        if len(clics) < 2:
+            return []
+        cx, cy = clics[0]
+        if len(clics) == 2:
+            return [clics[0], clics[1]]  # aperçu du rayon
+        rayon, depart, ouverture = self.balayage(clics)
+        n = max(2, int(math.ceil(ouverture / ARC_PAS)))
+        return [(cx + rayon * math.cos(depart + ouverture * k / n), cy + rayon * math.sin(depart + ouverture * k / n)) for k in range(n + 1)]
+
+    def terminer(self, clics):
+        rayon, _, ouverture = self.balayage(clics)
+        if rayon < self.vue.pixels(3.0) or ouverture < math.radians(1.0):
+            self.vue.signaler("outil.arc.trop_petit")
+            return
+        sommets = self.contour(clics)
+        creer_solide_dessine(self.vue, sommets, auxiliaires=range(1, len(sommets) - 1))
+        self.vue.signaler("outil.arc.cree", angle=f"{math.degrees(ouverture):.1f}")
+
+    def dessiner(self, p):
+        super().dessiner(p)
+        if len(self.clics) == 2 and self._pointeur is not None:
+            rayon, _, ouverture = self.balayage(self.clics + [self._pointeur])
+            unites = self.doc.mecanisme.unites
+            self._legende(p, f"R = {unites.formater(rayon, 'longueur', 4)}   {math.degrees(ouverture):.1f}°")
+
+
+class OutilCotation(Outil):
+    """Cotation de contrôle : deux clics. Sur un point d'un solide, l'extrémité suit ce solide ; ailleurs, elle est fixe."""
+
+    nom = "cotation"
+    curseur = Qt.CrossCursor
+
+    def __init__(self, vue: "VueSchema") -> None:
+        super().__init__(vue)
+        self._premier: Optional[Tuple[str, float, float, Tuple[float, float]]] = None
+        self._pointeur: Optional[Tuple[float, float]] = None
+
+    def _extremite(self, x: float, y: float) -> Tuple[str, float, float, Tuple[float, float]]:
+        """(solide, x local, y local, position globale) : un point existant s'il est sous le pointeur, sinon le plan."""
+        m = self.doc.mecanisme
+        proches = [(sid, pid, px, py) for sid, pid, px, py in self.vue.points_proches(x, y) if not m.solides[sid].points[pid].auxiliaire]
+        if proches:
+            # plusieurs solides au même endroit (une articulation, une glissière) : le solide mobile, dont la cote suivra le mouvement
+            plus_proche = math.hypot(proches[0][2] - x, proches[0][3] - y)
+            egaux = [c for c in proches if math.hypot(c[2] - x, c[3] - y) <= plus_proche + self.vue.pixels(1.0)]
+            solide_id, point_id, px, py = next((c for c in egaux if not m.solides[c[0]].bati), egaux[0])
+            point = m.solides[solide_id].points[point_id]
+            return solide_id, point.x, point.y, (px, py)
+        gx, gy = self.vue.aimanter(x, y)
+        lx, ly = self.doc.vers_local(ID_BATI, gx, gy)
+        return ID_BATI, lx, ly, (gx, gy)
+
+    def presse(self, evenement, x, y):
+        extremite = self._extremite(x, y)
+        if self._premier is None:
+            self._premier = extremite
+            self.vue.signaler("outil.cotation.suite")
+            return
+        premier, self._premier = self._premier, None
+        if premier[0] == extremite[0] and math.hypot(premier[3][0] - extremite[3][0], premier[3][1] - extremite[3][1]) < self.vue.pixels(3.0):
+            return
+        with self.doc.modification() as m:
+            cote = m.creer_cotation(premier[:3], extremite[:3], locales=True)
+        self.doc.selectionner(Ref("cotation", cote.id))
+        self.vue.signaler("outil.cotation.cree", nom=cote.nom)
+
+    def deplace(self, evenement, x, y):
+        self._pointeur = self._extremite(x, y)[3]
+        self._survoler(evenement)
+
+    def clic_droit(self, evenement, x, y) -> bool:
+        if self._premier is not None:
+            self.annuler()
+            self.vue.signaler(self.cle_aide)
+            return True
+        return False
+
+    def annuler(self) -> bool:
+        actif = self._premier is not None
+        self._premier = None
+        return actif
+
+    def dessiner(self, p: QPainter) -> None:
+        vue = self.vue
+        if self._pointeur is not None:
+            self._apercu(p, 1.4)
+            p.drawEllipse(vue.ecran(*self._pointeur), 5.0, 5.0)
+        if self._premier is None or self._pointeur is None:
+            return
+        a, b = vue.ecran(*self._premier[3]), vue.ecran(*self._pointeur)
+        self._apercu(p, 1.6, pointille=True)
+        p.drawLine(a, b)
+        unites = self.doc.mecanisme.unites
+        distance = math.hypot(self._pointeur[0] - self._premier[3][0], self._pointeur[1] - self._premier[3][1])
+        p.setPen(theme.couleur("texte"))
+        p.drawText(QPointF(b.x() + 14.0, b.y() + 18.0), unites.formater(distance, "longueur", 4))
+
+
 OUTILS: Dict[str, Type[Outil]] = {
     "selection": OutilSelection,
     "manipuler": OutilManipuler,
@@ -1140,6 +1428,10 @@ OUTILS: Dict[str, Type[Outil]] = {
     "engrenage": OutilEngrenage,
     "came": OutilCame,
     "trace": OutilTrace,
+    "rectangle": OutilRectangle,
+    "polygone": OutilPolygone,
+    "arc": OutilArc,
+    "cotation": OutilCotation,
     "etalonnage": OutilEtalonnage,
     "photo": OutilPhoto,
 }

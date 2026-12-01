@@ -11,7 +11,7 @@ import pytest
 from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
 from PySide6.QtGui import QImage, QMouseEvent
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QComboBox, QPushButton, QToolBar
+from PySide6.QtWidgets import QApplication, QComboBox, QLabel, QPushButton, QToolBar
 from openpyxl import load_workbook
 
 from craskine.application import creer_application, detruire_fenetre
@@ -1581,3 +1581,72 @@ def test_palette_d_impression_temporaire(application):
         assert theme.sombre and theme.hex("canevas") == fond_ecran
     finally:
         theme.appliquer("clair")
+
+
+# --------------------------------------------- esquisse et cotations (CRASKINE 1.1)
+
+def test_outils_rectangle_polygone_arc(fenetre):
+    f, vue, doc = fenetre, fenetre.vue, fenetre.doc
+    doc.nouveau()
+    traiter()
+    avant = set(doc.mecanisme.solides)
+    vue.choisir_outil("rectangle")
+    cliquer(vue, 0.0, 0.0)
+    cliquer(vue, 0.1, 0.06)
+    (rectangle,) = [doc.mecanisme.solides[s] for s in set(doc.mecanisme.solides) - avant]
+    coins = sorted(tuple(round(c, 6) for c in rectangle.position_globale(p)) for p in rectangle.points)
+    assert coins == [(0.0, 0.0), (0.0, 0.06), (0.1, 0.0), (0.1, 0.06)] and len(rectangle.segments) == 4
+
+    avant = set(doc.mecanisme.solides)
+    vue.choisir_outil("polygone")
+    QTest.keyClick(vue, Qt.Key_5)
+    cliquer(vue, 0.3, 0.0)
+    cliquer(vue, 0.35, 0.0)
+    (pentagone,) = [doc.mecanisme.solides[s] for s in set(doc.mecanisme.solides) - avant]
+    assert len(pentagone.points) == 5 and len(pentagone.segments) == 5
+    assert all(math.hypot(x - 0.3, y) == pytest.approx(0.05) for x, y in (pentagone.position_globale(p) for p in pentagone.points))
+
+    avant = set(doc.mecanisme.solides)
+    vue.choisir_outil("arc")
+    cliquer(vue, 0.0, -0.2)
+    cliquer(vue, 0.05, -0.2)
+    cliquer(vue, -0.05, -0.2)  # demi-tour, dans le sens trigonométrique
+    (arc,) = [doc.mecanisme.solides[s] for s in set(doc.mecanisme.solides) - avant]
+    points = list(arc.points.values())
+    assert [p.auxiliaire for p in (points[0], points[-1])] == [False, False] and all(p.auxiliaire for p in points[1:-1])
+    assert len(points) == 19  # 180° par pas de 10°
+    assert all(arc.position_globale(p.id)[1] >= -0.2 - 1e-9 for p in points)  # l'arc passe par le haut
+    assert f.vue.image(1.0).width() > 0
+    assert f.commandes["outil_rectangle"].shortcut().toString() == "Shift+R"
+    assert not traducteur.cles_manquantes
+
+
+def test_cotation_de_controle_dans_la_fenetre(fenetre):
+    f, vue, doc = fenetre, fenetre.vue, fenetre.doc
+    doc.nouveau(B.bielle_manivelle())
+    traiter()
+    m = doc.mecanisme
+    piston = next(s for s in m.solides.values() if s.nom == "Piston")
+    centre_piston = piston.position_globale(next(iter(piston.points)))
+    vue.choisir_outil("cotation")
+    cliquer(vue, 0.0, 0.0)  # l'axe de la manivelle
+    cliquer(vue, *centre_piston)
+    (cote,) = doc.mecanisme.cotations.values()
+    assert not m.solides[cote.solide_b].bati and doc.selection == Ref("cotation", cote.id)  # le point mobile, pas le bâti
+    assert tr("proprietes.cotation.titre") in [l.text() for l in f.proprietes.findChildren(QLabel)]
+    calculer(f)
+    textes = [l.text() for l in f.proprietes.findChildren(QLabel)]
+    doc.selectionner(None)
+    doc.selectionner(Ref("cotation", cote.id))
+    traiter()
+    textes = [l.text() for l in f.proprietes.findChildren(QLabel)]
+    assert tr("proprietes.cotation.course") in textes
+    # la ligne de cote se désigne au clic, et se supprime
+    vue.choisir_outil("selection")
+    a, b, a2, b2 = vue.rendu.geometrie_cotation(vue.ecran, cote)
+    milieu = QPointF((a2.x() + b2.x()) / 2, (a2.y() + b2.y()) / 2)
+    assert Ref("cotation", cote.id) in vue.objets_sous(milieu)
+    f.commandes["supprimer"].trigger()
+    assert not doc.mecanisme.cotations
+    f.commandes["annuler"].trigger()
+    assert list(doc.mecanisme.cotations) == [cote.id]

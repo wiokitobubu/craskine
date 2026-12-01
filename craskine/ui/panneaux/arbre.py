@@ -75,7 +75,8 @@ class PanneauArbre(QWidget):
             ref = Ref("solide", solide.id)
             element = self._feuille(solides, solide.nom, "bati" if solide.bati else "solide", ref)
             for point in solide.points.values():
-                self._feuille(element, point.nom, "point", Ref("point", solide.id, point.id))
+                if not point.auxiliaire:  # les points de construction d'un arc restent discrets
+                    self._feuille(element, point.nom, "point", Ref("point", solide.id, point.id))
             element.setExpanded(ref in deplies)
 
         liaisons = self._groupe("arbre.liaisons", "pivot", len(m.liaisons))
@@ -94,6 +95,11 @@ class PanneauArbre(QWidget):
             liaison = m.liaisons.get(moteur.liaison)
             texte = f"{moteur.nom}  →  {liaison.nom}" if liaison is not None else moteur.nom
             self._feuille(moteurs, texte, "moteur", Ref("moteur", moteur.id), not moteur.actif)
+
+        if m.cotations:
+            cotations = self._groupe("arbre.cotations", "cotation", len(m.cotations))
+            for cote in m.cotations.values():
+                self._feuille(cotations, cote.nom, "cotation", Ref("cotation", cote.id))
 
         if m.fond is not None:
             element = QTreeWidgetItem(self.arbre, [tr("arbre.fond")])

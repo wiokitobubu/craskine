@@ -236,6 +236,8 @@ class Document(QObject):
             return m.moteurs.get(ref.id)
         if ref.genre == "fond":
             return m.fond
+        if ref.genre == "cotation":
+            return m.cotations.get(ref.id)
         return None
 
     def selectionner(self, ref: Optional[Ref]) -> None:
@@ -262,6 +264,8 @@ class Document(QObject):
                 m.supprimer_moteur(ref.id)
             elif ref.genre == "fond":
                 m.fond = None
+            elif ref.genre == "cotation":
+                m.supprimer_cotation(ref.id)
         return True
 
     # -------------------------------------------------------------- résultats

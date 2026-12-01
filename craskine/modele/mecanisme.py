@@ -22,6 +22,7 @@ from .contacts import Contact, contact_came_plateau, contact_came_point, contact
 from .etude import Etude
 from .fond import FondPlan
 from .geometrie3d import Modele3D
+from .cotations import Cotation
 from .traces import COULEURS_TRACES, Trace
 from .liaisons import Came, Encastrement, Engrenage, Glissiere, Liaison, Pivot, classe_liaison
 from .lois import LoiMouvement
@@ -88,6 +89,8 @@ class Mecanisme:
     """Photo d'un schéma affichée sous le mécanisme (voir ``craskine.modele.fond``)."""
     traces: Dict[str, Trace] = field(default_factory=dict)
     """Points suivis dont la trajectoire est tracée (voir ``craskine.modele.traces``)."""
+    cotations: Dict[str, Cotation] = field(default_factory=dict)
+    """Cotations de contrôle : des distances mesurées, jamais imposées (voir ``craskine.modele.cotations``)."""
     modele3d: Optional[Modele3D] = None
     """Dimensions de la représentation 3D (« Transformer en 3D »), ``None`` tant qu'elle n'a pas été demandée."""
 
@@ -252,15 +255,40 @@ class Mecanisme:
             solide.ajouter_segment(relier_a, point.id)
         return point
 
-    def creer_barre(self, sommets: List[Vec2], nom: Optional[str] = None, couleur: Optional[str] = None) -> Solide:
-        """Crée un solide dont le squelette relie les sommets donnés (repère global)."""
+    def creer_barre(
+        self,
+        sommets: List[Vec2],
+        nom: Optional[str] = None,
+        couleur: Optional[str] = None,
+        ferme: bool = False,
+        auxiliaires: Iterable[int] = (),
+    ) -> Solide:
+        """Crée un solide dont le squelette relie les sommets donnés (repère global).
+
+        ``ferme`` relie le dernier sommet au premier (rectangle, polygone) ;
+        les sommets d'indice dans ``auxiliaires`` sont des points de
+        construction (intermédiaires d'un arc), nommés d'après le point qui
+        les précède (« A·1 », « A·2 »…) pour ne pas consommer de lettres.
+        """
         if len(sommets) < 2:
             raise ValueError("une barre demande au moins deux points")
+        auxiliaires = set(auxiliaires)
         solide = self.creer_solide(nom, couleur, x=sommets[0][0], y=sommets[0][1])
-        precedent = None
-        for gx, gy in sommets:
-            point = self.creer_point(solide.id, gx, gy, relier_a=precedent)
+        precedent: Optional[str] = None
+        premier: Optional[str] = None
+        base, rang = "P", 0
+        for i, (gx, gy) in enumerate(sommets):
+            if i in auxiliaires:
+                rang += 1
+                point = self.creer_point(solide.id, gx, gy, nom=f"{base}·{rang}", relier_a=precedent)
+                point.auxiliaire = True
+            else:
+                point = self.creer_point(solide.id, gx, gy, relier_a=precedent)
+                base, rang = point.nom, 0
+            premier = premier or point.id
             precedent = point.id
+        if ferme and len(solide.points) >= 3 and premier != precedent:
+            solide.ajouter_segment(precedent, premier)
         return solide
 
     def points_en(self, gx: float, gy: float, rayon: float) -> List[Tuple[Solide, Point]]:
@@ -611,6 +639,8 @@ class Mecanisme:
             self.supprimer_action(action.id)
         for trace in [t for t in self.traces.values() if t.solide == solide_id]:
             del self.traces[trace.id]
+        for cote in [c for c in self.cotations.values() if solide_id in (c.solide_a, c.solide_b)]:
+            del self.cotations[cote.id]
         if solide_id == ID_BATI:
             self.bati.points.clear()
             self.bati.segments.clear()
@@ -631,6 +661,25 @@ class Mecanisme:
 
     def supprimer_trace(self, trace_id: str) -> None:
         self.traces.pop(trace_id, None)
+
+    # ------------------------------------------------- cotations de contrôle
+    def creer_cotation(
+        self, a: Tuple[str, float, float], b: Tuple[str, float, float], nom: Optional[str] = None, locales: bool = False
+    ) -> Cotation:
+        """Cote entre deux points (solide, x, y) : coordonnées globales dans la pose du modèle, ou ``locales`` au solide."""
+        sa, sb = self.solide(a[0]), self.solide(b[0])
+        xa, ya = (a[1], a[2]) if locales else sa.pose.vers_local(a[1], a[2])
+        xb, yb = (b[1], b[2]) if locales else sb.pose.vers_local(b[1], b[2])
+        ga, gb = sa.pose.vers_global(xa, ya), sb.pose.vers_global(xb, yb)
+        if math.hypot(gb[0] - ga[0], gb[1] - ga[1]) < 1e-9 and sa.id == sb.id:
+            raise ValueError("une cotation relie deux points distincts")
+        cid = self._prochain_id("D", self.cotations)
+        cote = Cotation(cid, nom or f"Cote {_numero(cid, 'D')}", sa.id, xa, ya, sb.id, xb, yb)
+        self.cotations[cid] = cote
+        return cote
+
+    def supprimer_cotation(self, cotation_id: str) -> None:
+        self.cotations.pop(cotation_id, None)
 
     # ------------------------------------------------------------ géométrie
     def boite_englobante(self) -> Optional[Tuple[float, float, float, float]]:

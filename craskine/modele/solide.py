@@ -33,6 +33,8 @@ class Point:
     nom: str
     x: float = 0.0
     y: float = 0.0
+    auxiliaire: bool = False
+    """Point de construction (sommet intermédiaire d'un arc) : il dessine le contour, sans pastille ni nom."""
 
 
 @dataclass

@@ -135,7 +135,11 @@
     "transformer_3d": "Transform to &3D",
     "outil_trace": "&Trace a trajectory",
     "assistant": "Correction &assistant",
-    "rapport": "Analysis &report (PDF)…"
+    "rapport": "Analysis &report (PDF)…",
+    "outil_rectangle": "&Rectangle",
+    "outil_polygone": "Regular &polygon",
+    "outil_arc": "&Arc",
+    "outil_cotation": "Check &dimension"
   },
 
   "aide_action": {
@@ -175,7 +179,11 @@
     "transformer_3d": "Turns the 2D kinematic diagram into a 3D representation of the mechanism: the dimensions missing from the diagram are asked for",
     "outil_trace": "Tracked point: click a point of a body (joint, vertex, centre of gravity or outline) to trace its trajectory",
     "assistant": "Checks the mechanical consistency of the model and proposes corrections, each verified before being proposed",
-    "rapport": "Saves a PDF report: diagram, solids, joints, mobility, torsors, curves, 3D and diagnosis"
+    "rapport": "Saves a PDF report: diagram, solids, joints, mobility, torsors, curves, 3D and diagnosis",
+    "outil_rectangle": "Rectangle: click two opposite corners (a new body with a closed outline)",
+    "outil_polygone": "Regular polygon: click the centre then a vertex; keys 3 to 9 set the number of sides",
+    "outil_arc": "Arc: click the centre, the start of the arc, then its end (counter-clockwise)",
+    "outil_cotation": "Check dimension: measures the distance between two points, without imposing anything"
   },
 
   "contexte": {
@@ -189,7 +197,8 @@
     "liaisons": "Joints",
     "actions": "Loads",
     "moteurs": "Motors",
-    "fond": "Background photo"
+    "fond": "Background photo",
+    "cotations": "Check dimensions"
   },
 
   "outil": {
@@ -275,6 +284,30 @@
       "aide": "Click a point of a moving body: its trajectory will be traced during the animation.",
       "aucun_solide": "Click a moving body (the frame does not move).",
       "cree": "Tracked point \"{nom}\" on {solide}: its trajectory is traced during the animation (Trajectories tab)."
+    },
+    "rectangle": {
+      "aide": "Click a first corner of the rectangle.",
+      "suite1": "Click the opposite corner (right click or Esc to cancel).",
+      "cree": "Rectangle created: a body with four vertices. Add its joints.",
+      "trop_petit": "Rectangle too small: click two distinct corners."
+    },
+    "polygone": {
+      "aide": "Click the centre of the regular polygon, then a vertex. Keys 3 to 9, + and −: number of sides.",
+      "suite1": "Click a vertex of the {n}-sided polygon (keys 3 to 9 to change).",
+      "cotes": "{n}-sided polygon.",
+      "cree": "Regular {n}-sided polygon created."
+    },
+    "arc": {
+      "aide": "Click the centre of the arc.",
+      "suite1": "Click the start of the arc: it sets the radius.",
+      "suite2": "Click the end of the arc (counter-clockwise).",
+      "cree": "{angle}° arc created.",
+      "trop_petit": "Arc too small: move the start away from the centre and open the arc."
+    },
+    "cotation": {
+      "aide": "Click the first point to dimension: a point of a body (the dimension follows it) or a point of the plane.",
+      "suite": "Click the second point.",
+      "cree": "“{nom}” created: it measures the distance, it does not drive it."
     }
   },
 
@@ -463,6 +496,16 @@
       "deplacer": "Move the photo",
       "detecter": "Detect shapes…",
       "supprimer": "Remove the photo"
+    },
+    "cotation": {
+      "titre": "Check dimension",
+      "longueur": "Displayed length",
+      "minimum": "Minimum during the motion",
+      "maximum": "Maximum during the motion",
+      "course": "Variation (max − min)",
+      "decalage": "Dimension offset",
+      "note": "A check dimension measures the geometry; it is not a driving constraint. Each end follows the body it is attached to. Offset 0: automatic placement.",
+      "supprimer": "Delete the dimension"
     }
   },
 
@@ -929,7 +972,8 @@
       "aucun_solide_web": "the project contains no body.",
       "modele_3d_ignore": "the 3D representation section is unreadable: it is ignored, the rest of the project is opened.",
       "modele_3d_element_ignore": "invalid 3D dimensions, or for an unknown element: ignored (they will be proposed again).",
-      "point_suivi_ignore": "invalid tracked point, or on an unknown body: ignored."
+      "point_suivi_ignore": "invalid tracked point, or on an unknown body: ignored.",
+      "cotation_ignoree": "invalid check dimension, or on an unknown body: ignored."
     },
     "modele_ouvert": "New project from the “{nom}” template.",
     "filtre_excel": "Excel workbook (*.xlsx)",
@@ -1449,8 +1493,13 @@
       "confirme": "Confirmed",
       "gravite": "Severity",
       "constat": "Finding",
-      "solides": "Solids A → B"
+      "solides": "Solids A → B",
+      "cotation": "Dimension",
+      "longueur": "Length",
+      "minimum": "Minimum",
+      "maximum": "Maximum"
     },
-    "page": "page {n} of {total}"
+    "page": "page {n} of {total}",
+    "cotations": "Check dimensions"
   }
 }

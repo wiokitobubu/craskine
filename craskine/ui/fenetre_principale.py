@@ -95,6 +95,10 @@ OUTILS = {
     "ressort": ("ressort", "R"),
     "moteur": ("moteur", "O"),
     "trace": ("trace", "T"),
+    "rectangle": ("rectangle", "Shift+R"),
+    "polygone": ("polygone", "Shift+P"),
+    "arc": ("arc", "Shift+A"),
+    "cotation": ("cotation", "Shift+D"),
     "etalonnage": ("etalon", None),
     "photo": ("deplacer", None),
 }
@@ -388,7 +392,7 @@ class FenetrePrincipale(QMainWindow):
 
         m["modele"].addActions([a["outil_selection"], a["outil_manipuler"]])
         m["modele"].addSeparator()
-        m["modele"].addActions([a["outil_barre"], a["outil_point"], a["outil_cercle"]])
+        m["modele"].addActions([a[f"outil_{n}"] for n in ("barre", "point", "cercle", "rectangle", "polygone", "arc", "cotation")])
         m["modele"].addSeparator()
         m["modele"].addActions([a[f"outil_{n}"] for n in ("pivot", "glissiere", "encastrement", "ponctuelle", "engrenage", "came")])
         m["modele"].addSeparator()
@@ -449,7 +453,7 @@ class FenetrePrincipale(QMainWindow):
         self.addToolBar(Qt.LeftToolBarArea, self.barre_outils)
         for groupe in (
             ("selection", "manipuler"),
-            ("barre", "point", "cercle"),
+            ("barre", "point", "cercle", "rectangle", "polygone", "arc", "cotation"),
             ("pivot", "glissiere", "encastrement", "ponctuelle", "engrenage", "came"),
             ("force", "couple", "ressort", "moteur"),
             ("trace",),

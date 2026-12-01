@@ -349,6 +349,7 @@ class _Lecteur:
 CLES_RACINE = (
     "format", "version", "application", "dimension", "meta", "unites", "solides",
     "liaisons", "actions", "moteurs", "etude", "affichage", "titre", "auteur", "description", "fond", "representation_3d", "points_suivis",
+    "cotations",
 )
 
 CLES_FOND = ("nom", "format", "largeur_px", "hauteur_px", "x", "y", "largeur", "angle", "opacite", "visible", "image")
@@ -421,6 +422,37 @@ def _lire_meta(lecteur: _Lecteur, donnees: Dict[str, Any], mecanisme: Mecanisme)
                     mecanisme.affichage[cle] = nombre
         if mecanisme.affichage["pas_grille"] <= 0.0:
             mecanisme.affichage["pas_grille"] = AFFICHAGE_PAR_DEFAUT["pas_grille"]
+
+
+def _lire_cotations(lecteur: _Lecteur, donnees: Dict[str, Any], mecanisme: Mecanisme) -> None:
+    """Cotations de contrôle : une cote invalide est écartée avec un avertissement, le projet reste lisible."""
+    from ..modele.cotations import Cotation
+
+    brut = donnees.get("cotations")
+    if brut is None:
+        return
+    if not isinstance(brut, list):
+        lecteur.rapport.avertissement("cotation_ignoree", "cotations")
+        return
+    for i, c in enumerate(brut):
+        lieu = f"cotations[{i}]"
+        extremites = []
+        if isinstance(c, dict):
+            for cle in ("a", "b"):
+                e = c.get(cle)
+                if not isinstance(e, dict) or e.get("solide") not in mecanisme.solides:
+                    break
+                x, y = lecteur.vers_nombre(e.get("x")), lecteur.vers_nombre(e.get("y"))
+                if x is None or y is None or not (math.isfinite(x) and math.isfinite(y)):
+                    break
+                extremites.append((e["solide"], x, y))
+        cid = str(c.get("id") or "").strip() if isinstance(c, dict) else ""
+        decalage = lecteur.vers_nombre(c.get("decalage", 0.0)) if isinstance(c, dict) else None
+        if len(extremites) != 2 or not cid or cid in mecanisme.cotations or decalage is None or not math.isfinite(decalage):
+            lecteur.rapport.avertissement("cotation_ignoree", lieu)
+            continue
+        (sa, xa, ya), (sb, xb, yb) = extremites
+        mecanisme.cotations[cid] = Cotation(cid, str(c.get("nom") or cid)[:60], sa, xa, ya, sb, xb, yb, decalage)
 
 
 def _lire_points_suivis(lecteur: _Lecteur, donnees: Dict[str, Any], mecanisme: Mecanisme) -> None:
@@ -624,7 +656,7 @@ def _lire_points(lecteur: _Lecteur, brut: Any, chemin: str) -> Dict[str, Point]:
             element = dict(element, x=coordonnees[0], y=coordonnees[1])
         x = lecteur.nombre(element, "x", lieu, None)
         y = lecteur.nombre(element, "y", lieu, None)
-        points[pid] = Point(pid, lecteur.texte(element, "nom", lieu, pid) or pid, x, y)
+        points[pid] = Point(pid, lecteur.texte(element, "nom", lieu, pid) or pid, x, y, auxiliaire=element.get("auxiliaire") is True)
     return points
 
 
@@ -1139,6 +1171,7 @@ def dict_vers_mecanisme(donnees: Any, tolerant: bool = False) -> ResultatLecture
     _lire_fond(lecteur, donnees, mecanisme)
     _lire_modele_3d(lecteur, donnees, mecanisme)
     _lire_points_suivis(lecteur, donnees, mecanisme)
+    _lire_cotations(lecteur, donnees, mecanisme)
 
     for probleme in mecanisme.verifier():
         if probleme.gravite == "erreur":

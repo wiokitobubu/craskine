@@ -87,6 +87,10 @@ TRACES: Dict[str, str] = {
     "cube": '<path d="M12 2.8 20.5 7.5v9L12 21.2 3.5 16.5v-9z"/><path d="M3.5 7.5 12 12.2l8.5-4.7"/><path d="M12 12.2v9"/>',
     "accueil": '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>',
     "etude": '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/>',
+    "rectangle": '<rect x="3.5" y="6" width="17" height="12" rx="1"/><circle cx="3.5" cy="6" r="1.2"/><circle cx="20.5" cy="18" r="1.2"/>',
+    "polygone": '<path d="M12 3.2 19.6 7.6v8.8L12 20.8l-7.6-4.4V7.6z"/>',
+    "arc": '<path d="M4.5 18A9 9 0 0 1 19.5 9"/><circle cx="12" cy="18" r="1"/><circle cx="4.5" cy="18" r="1.3"/><circle cx="19.5" cy="9" r="1.3"/>',
+    "cotation": '<path d="M4 6v12M20 6v12"/><path d="M4 12h16"/><path d="m7 9-3 3 3 3M17 9l3 3-3 3"/>',
     "rapport": '<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M8.5 17v-3M12 17v-5.5M15.5 17v-2"/>',
 }
 
