@@ -26,6 +26,7 @@ from typing import Any, Dict, Iterator, List, Optional, Tuple
 from PySide6.QtCore import QObject, Signal
 
 from ..calcul import Resultats
+from ..calcul.traces import completer_traces
 from ..fichiers import ResultatLecture, charger, enregistrer
 from ..modele import Mecanisme
 
@@ -127,6 +128,9 @@ class Document(QObject):
         if not valides:
             self.resultats_par_categorie.clear()
             self._empreinte_resultats = None
+        else:  # un point suivi ajouté depuis le calcul : sa trajectoire se déduit des résultats
+            for resultats in {id(r): r for r in [self.resultats, *self.resultats_par_categorie.values()] if r is not None}.values():
+                completer_traces(resultats, self.mecanisme)
         if resultats_perdus:
             self.resultats = None
             self.indice = 0
@@ -267,6 +271,7 @@ class Document(QObject):
             self.resultats_par_categorie.clear()
             self._empreinte_resultats = None
         else:
+            completer_traces(resultats, self.mecanisme)
             for categorie in resultats.categories:
                 self.resultats_par_categorie[categorie] = resultats
             self._empreinte_resultats = copy.deepcopy(self._empreinte(self.mecanisme))
@@ -311,6 +316,13 @@ class Document(QObject):
         """Position globale d'un point dans la configuration affichée."""
         point = self.mecanisme.solides[solide_id].points[point_id]
         return self.vers_global(solide_id, point.x, point.y)
+
+    def vers_local(self, solide_id: str, gx: float, gy: float) -> Tuple[float, float]:
+        """Coordonnées dans le repère du solide d'un point global de la configuration affichée."""
+        ox, oy, angle = self.pose(solide_id)
+        c, s = math.cos(angle), math.sin(angle)
+        dx, dy = gx - ox, gy - oy
+        return (c * dx + s * dy, -s * dx + c * dy)
 
     def vers_global(self, solide_id: str, x: float, y: float) -> Tuple[float, float]:
         ox, oy, angle = self.pose(solide_id)

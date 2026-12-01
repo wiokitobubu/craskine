@@ -59,6 +59,7 @@ from .panneaux.courbes import PanneauCourbes
 from .panneaux.cours import PanneauCours
 from .panneaux.etude import PanneauEtude
 from .panneaux.journal import PanneauJournal
+from .panneaux.trajectoires import PanneauTrajectoires
 from .panneaux.lecteur import BarreLecture
 from .panneaux.proprietes import PanneauProprietes
 from .panneaux.resultats import PanneauResultats
@@ -91,6 +92,7 @@ OUTILS = {
     "couple": ("couple", "C"),
     "ressort": ("ressort", "R"),
     "moteur": ("moteur", "O"),
+    "trace": ("trace", "T"),
     "etalonnage": ("etalon", None),
     "photo": ("deplacer", None),
 }
@@ -164,6 +166,7 @@ class FenetrePrincipale(QMainWindow):
         self.courbes = PanneauCourbes(self.doc)
         self.resultats = PanneauResultats(self.doc)
         self.journal = PanneauJournal()
+        self.trajectoires = PanneauTrajectoires(self.doc)
         self.cours = PanneauCours()
         self._tutoriel: Optional[SuperpositionTutoriel] = None
 
@@ -176,10 +179,11 @@ class FenetrePrincipale(QMainWindow):
             "validation": self.validation,
             "courbes": self.courbes,
             "resultats": self.resultats,
+            "trajectoires": self.trajectoires,
             "journal": self.journal,
         }
         self.onglets_droite = self._onglets("proprietes", "etude", "cours")
-        self.onglets_bas = self._onglets("validation", "courbes", "resultats", "journal")
+        self.onglets_bas = self._onglets("validation", "courbes", "resultats", "trajectoires", "journal")
         self.docks: Dict[str, QDockWidget] = {}
         self._ancrer("arbre", self.arbre, Qt.LeftDockWidgetArea)
         self._ancrer("inspecteur", self.onglets_droite, Qt.RightDockWidgetArea, titre=False)
@@ -214,6 +218,7 @@ class FenetrePrincipale(QMainWindow):
         self.courbes.exporter_demande.connect(self.exporter_resultats)
         self.courbes.lancer_demande.connect(self.lancer_etude_de_type)
         self.proprietes.outil_demande.connect(self.vue.choisir_outil)
+        self.trajectoires.outil_demande.connect(self._outil_depuis_panneau)
         self.proprietes.detection_demandee.connect(self.detecter_formes)
         aide.ouvrir.connect(self.ouvrir_cours)
         theme.change.connect(self._theme_change)  # méthode liée : déconnectée d'office à la destruction
@@ -397,6 +402,8 @@ class FenetrePrincipale(QMainWindow):
         m["etude"].addActions([a["equilibre"], a["adopter_configuration"]])
         m["etude"].addSeparator()
         m["etude"].addActions([a["lecture"], a["effacer_resultats"]])
+        m["etude"].addSeparator()
+        m["etude"].addAction(a["outil_trace"])
 
         m["aide"].addActions([a["tutoriel"], a["cours"], a["accueil"]])
         m["aide"].addSeparator()
@@ -436,6 +443,7 @@ class FenetrePrincipale(QMainWindow):
             ("barre", "point", "cercle"),
             ("pivot", "glissiere", "encastrement", "ponctuelle", "engrenage", "came"),
             ("force", "couple", "ressort", "moteur"),
+            ("trace",),
         ):
             if groupe[0] != "selection":
                 self.barre_outils.addSeparator()
@@ -964,6 +972,10 @@ class FenetrePrincipale(QMainWindow):
     def _tutoriel_termine(self) -> None:
         self._tutoriel = None
         self.noter("info", tr("tutoriel.termine_message"))
+
+    def _outil_depuis_panneau(self, nom: str) -> None:
+        self.onglets_centre.setCurrentIndex(0)  # les outils travaillent sur le schéma 2D
+        self.vue.choisir_outil(nom)
 
     def transformer_en_3d(self) -> None:
         """Crée (ou complète) la représentation 3D et ouvre l'espace 3D.

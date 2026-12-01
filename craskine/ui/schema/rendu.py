@@ -180,6 +180,7 @@ class Rendu:
         if m.affichage.get("centres_gravite", True):
             self._centres_gravite(p, ecran)
         self._actions(p, ecran)
+        self._traces(p, ecran)
         if doc.resultats is not None:
             if self.options["vitesses"]:
                 self._vitesses(p, ecran)
@@ -682,6 +683,33 @@ class Rendu:
         if resultats is None or base + "x" not in resultats.canaux:
             return
         self._polyligne(p, ecran, resultats.valeurs(base + "x"), resultats.valeurs(base + "y"), theme.couleur("trajectoire"))
+
+    def _traces(self, p: QPainter, ecran: Ecran) -> None:
+        """Points suivis : trajectoire complète en filigrane, parcours jusqu'à l'instant affiché, repère."""
+        doc = self.doc
+        resultats = doc.resultats
+        for trace in doc.mecanisme.traces.values():
+            if trace.solide not in doc.mecanisme.solides:
+                continue
+            couleur = QColor(trace.couleur)
+            base = f"point/{trace.solide}/{trace.id}/"
+            if resultats is not None and base + "x" in resultats.canaux and resultats.nb_instants > 1:
+                xs, ys = resultats.valeurs(base + "x"), resultats.valeurs(base + "y")
+                filigrane = QColor(couleur)
+                filigrane.setAlpha(70)
+                self._polyligne(p, ecran, xs, ys, filigrane)
+                fin = doc.indice + 1
+                if fin > 1:
+                    p.setPen(_plume(couleur, 2.4))
+                    pas = max(1, fin // 4000)
+                    p.drawPolyline(QPolygonF([ecran(float(xs[i]), float(ys[i])) for i in range(0, fin, pas)]))
+            centre = ecran(*doc.vers_global(trace.solide, trace.x, trace.y))
+            p.setPen(_plume(theme.couleur("canevas"), 1.5))
+            p.setBrush(couleur)
+            losange = QPolygonF([QPointF(centre.x(), centre.y() - 6), QPointF(centre.x() + 6, centre.y()), QPointF(centre.x(), centre.y() + 6), QPointF(centre.x() - 6, centre.y())])
+            p.drawPolygon(losange)
+            p.setPen(couleur)
+            p.drawText(QPointF(centre.x() + 9, centre.y() - 7), trace.nom)
 
     def _trajectoires(self, p: QPainter, ecran: Ecran) -> None:
         for solide in self.doc.mecanisme.solides_mobiles():

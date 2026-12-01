@@ -113,6 +113,10 @@ def mecanisme_vers_dict(mecanisme: Mecanisme, horodatage: Optional[str] = None) 
         },
         "affichage": dict(mecanisme.affichage),
     }
+    if mecanisme.traces:
+        document["points_suivis"] = [
+            {"id": t.id, "solide": t.solide, "x": t.x, "y": t.y, "nom": t.nom, "couleur": t.couleur} for t in mecanisme.traces.values()
+        ]
     if mecanisme.modele3d is not None:
         m3 = mecanisme.modele3d
         document["representation_3d"] = {

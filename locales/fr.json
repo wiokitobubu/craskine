@@ -67,7 +67,8 @@
     "journal": "Journal",
     "inspecteur": "Propriétés et étude",
     "analyse": "Validation et résultats",
-    "cours": "Cours"
+    "cours": "Cours",
+    "trajectoires": "Trajectoires"
   },
 
   "action": {
@@ -130,7 +131,8 @@
     "tutoriel": "&Tutoriel",
     "cours": "&Fiches de cours",
     "accueil": "&Accueil",
-    "transformer_3d": "Transformer en &3D"
+    "transformer_3d": "Transformer en &3D",
+    "outil_trace": "&Tracer une trajectoire"
   },
 
   "aide_action": {
@@ -167,7 +169,8 @@
     "tutoriel": "Visite guidée animée des outils de CRASKINE",
     "cours": "Fiches de cours : cinématique, statique, dynamique, torseurs, engrenages…",
     "accueil": "Page d'accueil : nouveau projet, projets récents, exemples, aide",
-    "transformer_3d": "Passe du schéma cinématique 2D à une représentation 3D du mécanisme : les dimensions absentes du schéma vous sont demandées"
+    "transformer_3d": "Passe du schéma cinématique 2D à une représentation 3D du mécanisme : les dimensions absentes du schéma vous sont demandées",
+    "outil_trace": "Point suivi : cliquez un point d'un solide (articulation, sommet, centre de gravité ou contour) pour tracer sa trajectoire"
   },
 
   "contexte": {
@@ -262,6 +265,11 @@
     },
     "photo": {
       "aide": "Faites glisser la photo de fond pour la placer. Échap : revenir à la sélection."
+    },
+    "trace": {
+      "aide": "Cliquez un point d'un solide mobile : sa trajectoire se tracera pendant l'animation.",
+      "aucun_solide": "Cliquez sur un solide mobile (le bâti ne bouge pas).",
+      "cree": "Point suivi « {nom} » sur {solide} : sa trajectoire se trace pendant l'animation (onglet Trajectoires)."
     }
   },
 
@@ -915,7 +923,8 @@
       "mode_statique_web": "projet en mode statique : l'inertie est désactivée (calcul quasi statique).",
       "aucun_solide_web": "le projet ne contient aucun solide.",
       "modele_3d_ignore": "la section de la représentation 3D est illisible : elle est ignorée, le reste du projet est ouvert.",
-      "modele_3d_element_ignore": "dimensions 3D invalides ou d'un élément inconnu : ignorées (elles seront proposées à nouveau)."
+      "modele_3d_element_ignore": "dimensions 3D invalides ou d'un élément inconnu : ignorées (elles seront proposées à nouveau).",
+      "point_suivi_ignore": "point suivi invalide ou sur un solide inconnu : ignoré."
     },
     "modele_ouvert": "Nouveau projet à partir du modèle « {nom} ».",
     "filtre_excel": "Classeur Excel (*.xlsx)",
@@ -1300,6 +1309,25 @@
       "bloc": "Bloc (coulisseau)",
       "supports": "Socles et rails",
       "masque": "Masqué"
+    }
+  },
+
+  "trajectoires": {
+    "tracer": "Tracer un point (T)",
+    "effacer": "Tout effacer",
+    "exporter": "Exporter (CSV)",
+    "retirer": "Retirer ce point suivi",
+    "fichier": "trajectoires",
+    "vide": "Aucun point suivi. Choisissez « Tracer un point », puis cliquez un point d'un solide : articulation, sommet, centre de gravité ou n'importe quel point de son contour.",
+    "sans_resultat": "Lancez une étude : les trajectoires se tracent pendant l'animation et les valeurs ci-dessous suivent l'instant affiché.",
+    "en_direct": "Valeurs à l'instant affiché ; la trajectoire complète est dans l'onglet Courbes (Cinématique → Point → trajectoire).",
+    "colonne": {
+      "point": "Point",
+      "solide": "Solide",
+      "x": "x",
+      "y": "y",
+      "v": "‖v‖",
+      "parcours": "Distance parcourue"
     }
   }
 }

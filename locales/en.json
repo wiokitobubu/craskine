@@ -67,7 +67,8 @@
     "journal": "Log",
     "inspecteur": "Properties and study",
     "analyse": "Validation and results",
-    "cours": "Course"
+    "cours": "Course",
+    "trajectoires": "Trajectories"
   },
 
   "action": {
@@ -130,7 +131,8 @@
     "tutoriel": "&Tutorial",
     "cours": "&Course sheets",
     "accueil": "&Home",
-    "transformer_3d": "Transform to &3D"
+    "transformer_3d": "Transform to &3D",
+    "outil_trace": "&Trace a trajectory"
   },
 
   "aide_action": {
@@ -167,7 +169,8 @@
     "tutoriel": "Animated guided tour of CRASKINE's tools",
     "cours": "Course sheets: kinematics, statics, dynamics, torsors, gears…",
     "accueil": "Home page: new project, recent projects, examples, help",
-    "transformer_3d": "Turns the 2D kinematic diagram into a 3D representation of the mechanism: the dimensions missing from the diagram are asked for"
+    "transformer_3d": "Turns the 2D kinematic diagram into a 3D representation of the mechanism: the dimensions missing from the diagram are asked for",
+    "outil_trace": "Tracked point: click a point of a body (joint, vertex, centre of gravity or outline) to trace its trajectory"
   },
 
   "contexte": {
@@ -262,6 +265,11 @@
     },
     "photo": {
       "aide": "Drag the background photo to place it. Esc: back to selection."
+    },
+    "trace": {
+      "aide": "Click a point of a moving body: its trajectory will be traced during the animation.",
+      "aucun_solide": "Click a moving body (the frame does not move).",
+      "cree": "Tracked point \"{nom}\" on {solide}: its trajectory is traced during the animation (Trajectories tab)."
     }
   },
 
@@ -915,7 +923,8 @@
       "mode_statique_web": "project in static mode: inertia is disabled (quasi-static computation).",
       "aucun_solide_web": "the project contains no body.",
       "modele_3d_ignore": "the 3D representation section is unreadable: it is ignored, the rest of the project is opened.",
-      "modele_3d_element_ignore": "invalid 3D dimensions, or for an unknown element: ignored (they will be proposed again)."
+      "modele_3d_element_ignore": "invalid 3D dimensions, or for an unknown element: ignored (they will be proposed again).",
+      "point_suivi_ignore": "invalid tracked point, or on an unknown body: ignored."
     },
     "modele_ouvert": "New project from the “{nom}” template.",
     "filtre_excel": "Excel workbook (*.xlsx)",
@@ -1300,6 +1309,25 @@
       "bloc": "Block (slider)",
       "supports": "Pedestals and rails",
       "masque": "Hidden"
+    }
+  },
+
+  "trajectoires": {
+    "tracer": "Trace a point (T)",
+    "effacer": "Clear all",
+    "exporter": "Export (CSV)",
+    "retirer": "Remove this tracked point",
+    "fichier": "trajectories",
+    "vide": "No tracked point. Choose \"Trace a point\", then click a point of a body: joint, vertex, centre of gravity or any point of its outline.",
+    "sans_resultat": "Run a study: trajectories are traced during the animation and the values below follow the displayed instant.",
+    "en_direct": "Values at the displayed instant; the complete trajectory is in the Curves tab (Kinematics → Point → trajectory).",
+    "colonne": {
+      "point": "Point",
+      "solide": "Body",
+      "x": "x",
+      "y": "y",
+      "v": "‖v‖",
+      "parcours": "Distance travelled"
     }
   }
 }

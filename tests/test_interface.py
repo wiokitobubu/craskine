@@ -1427,3 +1427,31 @@ def test_transformer_en_3d_sans_mecanisme(fenetre):
     fenetre.transformer_en_3d()
     assert fenetre.doc.mecanisme.modele3d is None
     assert tr("vue3d.rien_a_transformer") in fenetre.journal.textes()[-1]
+
+
+def test_tracer_une_trajectoire_a_la_souris(fenetre, tmp_path):
+    f, doc, vue = fenetre, fenetre.doc, fenetre.vue
+    doc.nouveau(B.EXEMPLES["quatre_barres"]())
+    traiter()
+    vue.ajuster()
+    traiter()
+    calculer(f)
+    resultats = doc.resultats
+    f.commandes["outil_trace"].trigger()
+    a, c = [doc.position("S2", p) for p in doc.mecanisme.solides["S2"].points]
+    cliquer(vue, (a[0] + c[0]) / 2, (a[1] + c[1]) / 2)
+    (trace,) = doc.mecanisme.traces.values()
+    assert trace.solide == "S2" and doc.resultats is resultats  # ajouter un point suivi ne refait pas le calcul
+    assert f"point/S2/{trace.id}/x" in doc.resultats.canaux
+    doc.definir_indice(150)
+    traiter()
+    x, y, v, parcours = f.trajectoires.valeurs(trace.id)
+    assert x == pytest.approx(doc.resultats.valeur(f"point/S2/{trace.id}/x", 150))
+    assert v == pytest.approx(doc.resultats.valeur(f"point/S2/{trace.id}/v", 150)) and parcours > 0
+    assert f.trajectoires.table.rowCount() == 1
+    assert f.trajectoires.exporter_csv(str(tmp_path / "t.csv")) == doc.resultats.nb_instants
+    # il apparaît aussi dans les courbes, comme les autres points
+    f.courbes.choisir_categorie("cinematique")
+    assert f.courbes.ajouter_courbe(f"trajectoire:point/S2/{trace.id}")
+    f.trajectoires.retirer(trace.id)
+    assert not doc.mecanisme.traces

@@ -1079,6 +1079,50 @@ class OutilPhoto(Outil):
         self._depart = None
 
 
+class OutilTrace(Outil):
+    """Point suivi : cliquer un point d'un solide mobile pour en tracer la trajectoire.
+
+    Le point est accroché à une articulation ou un sommet proche, au centre de
+    gravité, sinon au point du contour le plus proche du clic (repris de
+    CRASKINE 1.1). Il est fixe dans le repère du solide.
+    """
+
+    nom = "trace"
+    curseur = Qt.CrossCursor
+
+    def _cible(self, x: float, y: float) -> Optional[Tuple[str, float, float]]:
+        vue, doc = self.vue, self.doc
+        for solide_id, _, px, py in vue.points_proches(x, y):
+            if not doc.mecanisme.solides[solide_id].bati:
+                return solide_id, px, py
+        tolerance = vue.pixels(9.0)
+        for solide in doc.mecanisme.solides_mobiles():
+            if solide.inertie.masse > 0.0:
+                gx, gy = doc.vers_global(solide.id, solide.inertie.gx, solide.inertie.gy)
+                if math.hypot(gx - x, gy - y) <= tolerance:
+                    return solide.id, gx, gy
+        for solide_id, (px, py) in vue.solides_sous(x, y):
+            if not doc.mecanisme.solides[solide_id].bati:
+                return solide_id, px, py
+        return None
+
+    def presse(self, evenement, x, y):
+        cible = self._cible(x, y)
+        if cible is None:
+            self.vue.signaler("outil.trace.aucun_solide")
+            return
+        solide_id, px, py = cible
+        # la position cliquée est celle de l'instant affiché : on la ramène au repère du solide
+        lx, ly = self.doc.vers_local(solide_id, px, py)
+        with self.doc.modification() as m:
+            gx, gy = m.solides[solide_id].pose.vers_global(lx, ly)
+            trace = m.creer_trace(solide_id, gx, gy)
+        self.vue.signaler("outil.trace.cree", nom=trace.nom, solide=self.doc.mecanisme.solides[solide_id].nom)
+
+    def deplace(self, evenement, x, y):
+        self._survoler(evenement)
+
+
 OUTILS: Dict[str, Type[Outil]] = {
     "selection": OutilSelection,
     "manipuler": OutilManipuler,
@@ -1095,6 +1139,7 @@ OUTILS: Dict[str, Type[Outil]] = {
     "cercle": OutilCercle,
     "engrenage": OutilEngrenage,
     "came": OutilCame,
+    "trace": OutilTrace,
     "etalonnage": OutilEtalonnage,
     "photo": OutilPhoto,
 }

@@ -146,3 +146,43 @@ def test_auto_test_du_demarrage():
     from craskine.application import auto_test_solveur
 
     auto_test_solveur()  # ne lève rien : le solveur retrouve la position exacte du piston
+
+
+# ------------------------------------------------------------------ points suivis
+
+def test_point_suivi_cinematique_exacte():
+    """Un point suivi sur une articulation reproduit exactement les grandeurs de ce point."""
+    from craskine.calcul.traces import completer_traces
+
+    m = B.bielle_manivelle()
+    bielle = m.solides["S2"]
+    a, c = [bielle.pose.vers_global(p.x, p.y) for p in bielle.points.values()]
+    sur_c = m.creer_trace("S2", *c)
+    milieu = m.creer_trace("S2", (a[0] + c[0]) / 2, (a[1] + c[1]) / 2, "Milieu")
+    res = lancer_etude(m)
+    completer_traces(res, m)
+    pc = list(bielle.points)[1]
+    for g in ("x", "y", "vx", "vy", "v", "ax", "ay", "a"):
+        assert res.valeurs(f"point/S2/{sur_c.id}/{g}") == pytest.approx(res.valeurs(f"point/S2/{pc}/{g}"), abs=1e-12)
+    pa = list(bielle.points)[0]
+    for g in ("x", "vx", "ax"):
+        attendu = (res.valeurs(f"point/S2/{pa}/{g}") + res.valeurs(f"point/S2/{pc}/{g}")) / 2
+        assert res.valeurs(f"point/S2/{milieu.id}/{g}") == pytest.approx(attendu, abs=1e-12)
+    assert res.canaux[f"point/S2/{milieu.id}/x"].objet == "Milieu (Bielle)"
+    assert completer_traces(res, m) == 0  # rien à refaire
+
+
+def test_points_suivis_enregistres_et_nettoyes():
+    m = B.quatre_barres()
+    trace = m.creer_trace("S2", 0.05, 0.05)
+    with pytest.raises(ValueError):
+        m.creer_trace("S0", 0.0, 0.0)  # le bâti ne bouge pas
+    relu = depuis_json(vers_json(m, horodatage="h"))
+    assert relu.mecanisme.traces == m.traces and not relu.rapport.diagnostics
+    document = json.loads(vers_json(m, horodatage="h"))
+    document["points_suivis"].append({"id": "T9", "solide": "S99", "x": 0, "y": 0})
+    document["points_suivis"].append({"id": "T8", "solide": "S1", "x": "abc", "y": 0})
+    relu = depuis_json(json.dumps(document))
+    assert list(relu.mecanisme.traces) == [trace.id] and relu.rapport.codes().count("point_suivi_ignore") == 2
+    m.supprimer_solide("S2")
+    assert not m.traces

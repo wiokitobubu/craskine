@@ -348,7 +348,7 @@ class _Lecteur:
 
 CLES_RACINE = (
     "format", "version", "application", "dimension", "meta", "unites", "solides",
-    "liaisons", "actions", "moteurs", "etude", "affichage", "titre", "auteur", "description", "fond", "representation_3d",
+    "liaisons", "actions", "moteurs", "etude", "affichage", "titre", "auteur", "description", "fond", "representation_3d", "points_suivis",
 )
 
 CLES_FOND = ("nom", "format", "largeur_px", "hauteur_px", "x", "y", "largeur", "angle", "opacite", "visible", "image")
@@ -421,6 +421,31 @@ def _lire_meta(lecteur: _Lecteur, donnees: Dict[str, Any], mecanisme: Mecanisme)
                     mecanisme.affichage[cle] = nombre
         if mecanisme.affichage["pas_grille"] <= 0.0:
             mecanisme.affichage["pas_grille"] = AFFICHAGE_PAR_DEFAUT["pas_grille"]
+
+
+def _lire_points_suivis(lecteur: _Lecteur, donnees: Dict[str, Any], mecanisme: Mecanisme) -> None:
+    """Points suivis (trajectoires) : un point invalide est écarté avec un avertissement."""
+    from ..modele.traces import COULEURS_TRACES, Trace
+
+    brut = donnees.get("points_suivis")
+    if brut is None:
+        return
+    if not isinstance(brut, list):
+        lecteur.rapport.avertissement("point_suivi_ignore", "points_suivis")
+        return
+    for i, t in enumerate(brut):
+        lieu = f"points_suivis[{i}]"
+        if not isinstance(t, dict):
+            lecteur.rapport.avertissement("point_suivi_ignore", lieu)
+            continue
+        tid, sid = str(t.get("id") or "").strip(), t.get("solide")
+        x, y = lecteur.vers_nombre(t.get("x")), lecteur.vers_nombre(t.get("y"))
+        if not tid or tid in mecanisme.traces or sid not in mecanisme.solides or mecanisme.solides[sid].bati \
+                or x is None or y is None or not (math.isfinite(x) and math.isfinite(y)):
+            lecteur.rapport.avertissement("point_suivi_ignore", lieu)
+            continue
+        couleur = t.get("couleur") if isinstance(t.get("couleur"), str) and re.fullmatch(r"#[0-9A-Fa-f]{6}", t.get("couleur") or "") else COULEURS_TRACES[0]
+        mecanisme.traces[tid] = Trace(tid, sid, x, y, str(t.get("nom") or tid)[:60], couleur.upper())
 
 
 def _lire_modele_3d(lecteur: _Lecteur, donnees: Dict[str, Any], mecanisme: Mecanisme) -> None:
@@ -1113,6 +1138,7 @@ def dict_vers_mecanisme(donnees: Any, tolerant: bool = False) -> ResultatLecture
     _lire_moteurs(lecteur, donnees, mecanisme)
     _lire_fond(lecteur, donnees, mecanisme)
     _lire_modele_3d(lecteur, donnees, mecanisme)
+    _lire_points_suivis(lecteur, donnees, mecanisme)
 
     for probleme in mecanisme.verifier():
         if probleme.gravite == "erreur":

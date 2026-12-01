@@ -22,6 +22,7 @@ from .contacts import Contact, contact_came_plateau, contact_came_point, contact
 from .etude import Etude
 from .fond import FondPlan
 from .geometrie3d import Modele3D
+from .traces import COULEURS_TRACES, Trace
 from .liaisons import Came, Encastrement, Engrenage, Glissiere, Liaison, Pivot, classe_liaison
 from .lois import LoiMouvement
 from .moteur import Moteur
@@ -85,6 +86,8 @@ class Mecanisme:
     affichage: Dict[str, Any] = field(default_factory=lambda: dict(AFFICHAGE_PAR_DEFAUT))
     fond: Optional[FondPlan] = None
     """Photo d'un schéma affichée sous le mécanisme (voir ``craskine.modele.fond``)."""
+    traces: Dict[str, Trace] = field(default_factory=dict)
+    """Points suivis dont la trajectoire est tracée (voir ``craskine.modele.traces``)."""
     modele3d: Optional[Modele3D] = None
     """Dimensions de la représentation 3D (« Transformer en 3D »), ``None`` tant qu'elle n'a pas été demandée."""
 
@@ -606,11 +609,28 @@ class Mecanisme:
             self.supprimer_liaison(liaison.id)
         for action in [a for a in self.actions.values() if a.concerne(solide_id)]:
             self.supprimer_action(action.id)
+        for trace in [t for t in self.traces.values() if t.solide == solide_id]:
+            del self.traces[trace.id]
         if solide_id == ID_BATI:
             self.bati.points.clear()
             self.bati.segments.clear()
         else:
             del self.solides[solide_id]
+
+    # ---------------------------------------------------------- points suivis
+    def creer_trace(self, solide_id: str, gx: float, gy: float, nom: Optional[str] = None) -> Trace:
+        """Point suivi lié au solide, donné par sa position globale actuelle."""
+        solide = self.solide(solide_id)
+        if solide.bati:
+            raise ValueError("un point du bâti ne bouge pas : pas de trajectoire")
+        tid = self._prochain_id("T", self.traces)
+        x, y = solide.pose.vers_local(gx, gy)
+        trace = Trace(tid, solide_id, x, y, nom or tid, COULEURS_TRACES[(_numero(tid, "T") - 1) % len(COULEURS_TRACES)])
+        self.traces[tid] = trace
+        return trace
+
+    def supprimer_trace(self, trace_id: str) -> None:
+        self.traces.pop(trace_id, None)
 
     # ------------------------------------------------------------ géométrie
     def boite_englobante(self) -> Optional[Tuple[float, float, float, float]]:
