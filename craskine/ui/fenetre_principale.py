@@ -15,7 +15,7 @@ from typing import Dict, List, Optional
 
 import numpy as np
 from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QPoint, QPointF, QSettings, QSize, Qt, QThread, QTimer, Signal
-from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QIcon, QImage, QKeySequence, QPainter
+from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QIcon, QImage, QKeySequence, QPainter, QPolygonF
 from PySide6.QtSvg import QSvgGenerator
 from PySide6.QtWidgets import (
     QApplication,
@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QTabWidget,
     QToolBar,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -102,6 +103,43 @@ OUTILS = {
     "etalonnage": ("etalon", None),
     "photo": ("deplacer", None),
 }
+
+
+FORMES = ("rectangle", "polygone", "arc")
+"""Outils d'esquisse rangés derrière un seul bouton de la barre d'outils."""
+
+
+class BoutonFormes(QToolButton):
+    """Bouton à menu des formes : un clic reprend la dernière forme, un appui long ou un clic droit montre les autres.
+
+    Un petit triangle dans le coin signale le menu, comme dans les logiciels de CAO.
+    """
+
+    def __init__(self, actions: List[QAction], parent: Optional[QWidget] = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("bouton_formes")
+        menu = QMenu(self)
+        menu.addActions(actions)
+        menu.triggered.connect(self.setDefaultAction)
+        self.setMenu(menu)
+        self.setPopupMode(QToolButton.DelayedPopup)
+        self.setDefaultAction(actions[0])
+
+    def mousePressEvent(self, evenement) -> None:
+        if evenement.button() == Qt.RightButton:
+            self.showMenu()
+            return
+        super().mousePressEvent(evenement)
+
+    def paintEvent(self, evenement) -> None:
+        super().paintEvent(evenement)
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(Qt.NoPen)
+        p.setBrush(theme.couleur("texte_secondaire"))
+        x, y = self.width() - 4.0, self.height() - 4.0
+        p.drawPolygon(QPolygonF([QPointF(x, y - 6.0), QPointF(x, y), QPointF(x - 6.0, y)]))
+        p.end()
 
 
 class Calcul(QThread):
@@ -453,14 +491,20 @@ class FenetrePrincipale(QMainWindow):
         self.addToolBar(Qt.LeftToolBarArea, self.barre_outils)
         for groupe in (
             ("selection", "manipuler"),
-            ("barre", "point", "cercle", "rectangle", "polygone", "arc", "cotation"),
+            ("barre", "point", "cercle", FORMES),
             ("pivot", "glissiere", "encastrement", "ponctuelle", "engrenage", "came"),
             ("force", "couple", "ressort", "moteur"),
-            ("trace",),
+            ("trace", "cotation"),
         ):
             if groupe[0] != "selection":
                 self.barre_outils.addSeparator()
-            self.barre_outils.addActions([a[f"outil_{n}"] for n in groupe])
+            for nom in groupe:
+                if nom == FORMES:
+                    # rectangle, polygone et arc derrière un seul bouton : la barre tient sur un écran de portable
+                    self.bouton_formes = BoutonFormes([a[f"outil_{n}"] for n in FORMES])
+                    self.barre_outils.addWidget(self.bouton_formes)
+                else:
+                    self.barre_outils.addAction(a[f"outil_{nom}"])
 
     def _creer_barre_etat(self) -> None:
         barre = self.statusBar()
@@ -668,6 +712,8 @@ class FenetrePrincipale(QMainWindow):
         action = self.commandes.get(f"outil_{nom}")
         if action is not None and not action.isChecked():
             action.setChecked(True)
+        if action is not None and nom in FORMES and hasattr(self, "bouton_formes"):
+            self.bouton_formes.setDefaultAction(action)  # le bouton montre la dernière forme choisie
 
     def _sur_coordonnees(self, x: float, y: float) -> None:
         unites = self.doc.mecanisme.unites

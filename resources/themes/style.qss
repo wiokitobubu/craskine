@@ -99,6 +99,14 @@ QToolButton:disabled {
 QToolButton::menu-indicator {
     image: none;
 }
+/* barre d'outils verticale : boutons un peu plus serrés, pour tenir sur un écran de portable */
+#barre_outils {
+    spacing: 1px;
+}
+#barre_outils QToolButton {
+    padding: 4px;
+    margin: 0px 2px;
+}
 
 /* ---- panneaux ancrables ---- */
 QDockWidget {

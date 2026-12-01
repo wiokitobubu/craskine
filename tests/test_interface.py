@@ -142,7 +142,7 @@ def test_changement_de_langue(fenetre):
     f.changer_langue("en")
     traiter()
     assert f.menus["fichier"].title() == "&File" and f.onglets_droite.tabText(0) == "Properties"
-    assert [f.onglets_bas.tabText(i) for i in range(4)] == ["Validation", "Plots", "Forces", "Log"]
+    assert [f.onglets_bas.tabText(i) for i in range(f.onglets_bas.count())] == ["Validation", "Assistant", "Plots", "Forces", "Trajectories", "Log"]
     assert f.commandes["lancer"].text() == "Run Study"
     f.doc.nouveau(B.bielle_manivelle())
     f.doc.selectionner(Ref("liaison", "L4"))
@@ -1650,3 +1650,21 @@ def test_cotation_de_controle_dans_la_fenetre(fenetre):
     assert not doc.mecanisme.cotations
     f.commandes["annuler"].trigger()
     assert list(doc.mecanisme.cotations) == [cote.id]
+
+
+def test_barre_d_outils_sans_debordement(fenetre):
+    """Sur une fenêtre de 1400 × 900, chaque outil de la barre verticale est visible (aucun ne passe dans « » »)."""
+    barre = fenetre.barre_outils
+    for action in barre.actions():
+        if action.isSeparator():
+            continue
+        bouton = barre.widgetForAction(action)
+        assert bouton is not None and bouton.isVisible(), action.text() or action.objectName()
+    # les formes : un seul bouton, qui reprend la dernière forme choisie
+    formes = fenetre.bouton_formes
+    assert [a.objectName() or a.text() for a in formes.menu().actions()] == [fenetre.commandes[f"outil_{n}"].objectName() or fenetre.commandes[f"outil_{n}"].text() for n in ("rectangle", "polygone", "arc")]
+    fenetre.vue.choisir_outil("arc")
+    traiter()
+    assert formes.defaultAction() is fenetre.commandes["outil_arc"] and formes.isChecked()
+    QTest.mouseClick(fenetre.bouton_formes, Qt.LeftButton)
+    assert fenetre.vue.outil.nom == "arc"

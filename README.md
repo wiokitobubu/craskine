@@ -90,7 +90,8 @@ Pour construire un mécanisme soi-même :
 1. **Dessiner les solides.** Outil *Solide* (`B`) : un clic par point, `Entrée` ou
    double-clic pour terminer. *Rectangle* (`Maj+R`, deux coins), *Polygone régulier*
    (`Maj+P`, centre puis sommet ; touches `3` à `9` pour le nombre de côtés) et *Arc*
-   (`Maj+A`, centre, début, fin) créent des solides à contour. Les points du bâti se posent
+   (`Maj+A`, centre, début, fin) créent des solides à contour ; dans la barre d'outils, elles
+   partagent un bouton (appui long ou clic droit pour choisir). Les points du bâti se posent
    avec l'outil *Point* (`P`) sans rien sélectionner. Avec *Pivots automatiques* (activé par
    défaut), un solide qui part d'un point existant y est articulé d'office.
 2. **Poser les liaisons.** Outils *Pivot*, *Glissière*, *Encastrement*, *Ponctuelle*
